@@ -1878,7 +1878,7 @@ function coHost(){if(!CO)return null;const ps=CO.r.peers().filter(p=>p.presence&
 function coPlayers(){return CO?CO.r.peers().filter(p=>p.presence&&p.presence.j).slice(0,8):[]}
 function renderCoop(){const inR=!!CO;$('coLobby').hidden=inR;$('coIn').hidden=!inR;if(!inR)return;$('coName').textContent=CO.code.toUpperCase();const l=$('coList');l.innerHTML='';const h=coHost();
   coPlayers().forEach((p,i)=>{const d=document.createElement('div');const c=document.createElement('i');c.style.background=String(p.presence.c||'#34808c').replace(/[^#0-9a-f]/gi,'').slice(0,7);const b=document.createElement('b');const nm=String((p.presence&&p.presence.nm)||'').slice(0,10);b.textContent=p.sameTab?(nm?nm+' (tu)':'Tu'):(nm||'Jogador '+(i+1));const sm=document.createElement('small');sm.textContent=h&&h.peer===p.peer?'anfitrião':'';d.append(c,b,sm);l.appendChild(d)});
-  const me=h&&h.sameTab;$('coGo').hidden=!me;$('coMsg').textContent=me?'Partilha o código. Começa quando estiverem todos.':'À espera que o anfitrião comece…';
+  const me=h&&h.sameTab;$('coGo').hidden=!me;const nP=coPlayers().length;$('coMsg').textContent=(me?'Partilha o código. Começa quando estiverem todos.':'À espera que o anfitrião comece…')+' ('+nP+'/8)';
   if(h&&!h.sameTab&&h.presence.go&&h.presence.go!==CO.lastGo&&mode==='menu'&&$('coop').classList.contains('on')&&(Date.now()-h.presence.go<6000||(h.presence.run===h.presence.go&&!h.presence.dd))){CO.lastGo=h.presence.go;coStart(h.presence.go)}}
 async function coJoin(code){code=String(code||'').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,6);if(!code){$('coMsg').textContent='Escreve um código.';return}
   if(!ROOM){$('coMsg').textContent='O multijogador só funciona com a página aberta no Claude, com sessão iniciada.';return}
@@ -1886,6 +1886,7 @@ async function coJoin(code){code=String(code||'').toLowerCase().replace(/[^a-z0-
     r.presence({j:CO.j,c:CO.c,nm:coNick()});if(r.onGone)r.onGone(coGone);r.onPeers(()=>{if(mode==='menu')renderCoop();if(CO&&coPlayers().length>8&&!coPlayers().some(p=>p.sameTab)){coLeave();$('coMsg').textContent='Sala cheia (máximo 8).'}});renderCoop()}
   catch(e){$('coMsg').textContent='Não foi possível ligar à sala. Verifica a internet e tenta outra vez.'}}
 function coNick(){const v=String(($('coNick')&&$('coNick').value)||'').trim().slice(0,10);store.set('nick',v);return v}
+function toastCo(t){try{txtAt(P.x,P.y-60,t,'#9fdcff');snd(660,0.12,'sine',0.03,-200)}catch(e){}}
 function coGone(){const inGame=S&&S.coop&&mode!=='menu'&&mode!=='over';CO=null;renderCoop();if(inGame){S.coop=0;S.al=[];['lvlup','relic','chest','shop2','pause'].forEach(i=>{const o=$(i);if(o)o.classList.remove('on')});mode='play';banner('O anfitrião saiu — fim da partida','#e0455a');setTimeout(()=>{if(mode==='play')gameOver()},1200)}else $('coMsg').textContent='O anfitrião fechou a sala.'}
 function coLeave(){if(CO){try{CO.r.leave()}catch(e){}CO=null}renderCoop();$('coMsg').textContent='Até 8 jogadores, presos por uma corda.'}
 function coStart(go){if(!CO)return;CO.run=go;const wait=Math.max(0,Math.min(3000,go-Date.now()));$('coMsg').textContent='A começar…';setTimeout(()=>{$('coop').classList.remove('on');start();S.coop=1;S.al=[];if(!store.get('cape',''))P.cloak=CO.c;banner('Todos juntos! Não se afastem','#ffd27a')},wait)}
@@ -1905,6 +1906,7 @@ function coTick(dt,busy){if(!S.coop||!CO)return;const myS=busy?0:P.ghost?0.5:(P.
   const al=[];for(const p of CO.r.peers()){if(p.sameTab)continue;const q=p.presence||{};if(q.run!==CO.run||typeof q.x!=='number'||q.dd)continue;let a=(S.alm=S.alm||{})[p.peer];if(!a)a=S.alm[p.peer]={x:q.x,y:q.y,w:0,at:0};a.x+=(q.x-a.x)*Math.min(1,dt*12);a.y+=(q.y-a.y)*Math.min(1,dt*12);a.w+=Math.hypot(q.x-a.x,q.y-a.y)>2?dt*10:0;a.f=q.f;a.c=String(q.c||'#34808c');a.g=!!q.g;a.l=q.l;a.h=typeof q.h==='number'?q.h:100;a.rv=typeof q.rv==='number'?clamp(q.rv/30,0,1):0;if(typeof q.b==='number'&&q.b>MAPSEQ.indexOf(S.biome)&&q.b<MAPSEQ.length&&!(S.mapSyncT>0)){S.mapSyncT=3;evolveMap()}if(q.pg&&q.pg!==a.pg){if(a.pg!=null){S.rings.push({x:a.x,y:a.y,R:120,t:0.6,bell:true});txtAt(a.x,a.y-40,'!','#ffd27a');snd(1200,0.15,'sine',0.04,300)}a.pg=q.pg}else if(a.pg==null)a.pg=q.pg||0;a.nm=String(q.nm||'').slice(0,10);a.st=typeof q.st==='number'?clamp(q.st,0,1):1;a.peer=p.peer;al.push(a)}
   {const ord=coPlayers().sort((a,b)=>(a.presence.j-b.presence.j)).map(p=>p.peer);for(const a of al)a.n=ord.indexOf(a.peer)+1;S.myN=ord.findIndex(pe=>CO.r.peers().some(p=>p.sameTab&&p.peer===pe))+1}
   S.al=al.slice(0,7);
+  {const now=new Set(S.al.map(a=>a.peer)),was=S.alSeen||(S.alSeen=new Map());if(S.t>2){for(const [k,n] of was)if(!now.has(k)){toastCo((n||'Um amigo')+' saiu');was.delete(k)}for(const a of S.al)if(!was.has(a.peer)){if(S.alHad&&S.alHad.has(a.peer))toastCo((a.nm||'Um amigo')+' voltou');was.set(a.peer,a.nm)}}else for(const a of S.al)was.set(a.peer,a.nm);S.alHad=S.alHad||new Set();for(const a of S.al)S.alHad.add(a.peer);for(const a of S.al)if(a.nm)was.set(a.peer,a.nm)}
   // corda
   const L=Math.min(260,Math.max(140,Math.min(DW,DH)*0.42));for(const a of S.al){const dx=a.x-P.x,dy=a.y-P.y,d=Math.hypot(dx,dy);if(d>L){const tot=a.st+myS,w=tot>0?a.st/tot:0.5,k=Math.min(1,dt*6)*(d-L)*w;P.x+=dx/d*k;P.y+=dy/d*k}}
   if(busy)return;
@@ -2189,8 +2191,9 @@ $('missx').onclick=()=>{$('miss').classList.remove('on');showMenu()};
 function missCheck(){const m=S.mi;if(!m||S.miDone)return;if(m.fail&&m.fail()){S.miDone=1;S.miOk=false;mode='over';snd(200,0.6,'sawtooth',0.05,-100);endRun(false);return}if(m.surv?S.t>=m.lim:m.goal()){S.miDone=1;S.miOk=true;mode='over';snd(523,0.3,'triangle',0.06);setTimeout(()=>snd(784,0.5,'triangle',0.06),200);endRun(false)}else if(!m.surv&&S.t>=m.lim){S.miDone=1;S.miOk=false;mode='over';snd(200,0.6,'sawtooth',0.05,-100);endRun(false)}}
 
 /* ---------- novidades ---------- */
-const VER=295;
+const VER=296;
 const NEWS=[
+  [296,'Com amigos: aparece um aviso quando alguém sai ou volta à partida, e a sala mostra quantos jogadores estão (até 8).'],
   [295,'Com amigos: se sais do browser desapareces da partida e voltas a aparecer quando regressas. Se o anfitrião sair, a partida acaba para todos. Só quem criou a sala pode começar. O nome pode mudar-se dentro da sala. Corda nova: quem está a escolher um poder não puxa — é arrastado; e 2 a puxar para o mesmo lado ganham a 1.'],
   [294,'Com amigos: escreve o teu nome antes de criar ou entrar na sala — aparece na lista e por cima do teu boneco no jogo.'],
   [293,'Jogar com amigos funciona também no site: cria a sala, carrega em Copiar convite e manda o link — quem abrir entra logo na tua sala.'],
