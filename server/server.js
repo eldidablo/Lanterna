@@ -38,7 +38,7 @@ wss.on('connection', (ws) => {
       let r = rooms.get(code);
       const live = r && [...r.members.values()].some(m => m.ws);
       if (d.create && live) return send(ws, { t: 'err', e: 'taken' });
-      if (!d.create && !r) return send(ws, { t: 'err', e: 'noroom' });
+      if (!d.create && !d.rejoin && !r) return send(ws, { t: 'err', e: 'noroom' });
       if (!r) { r = { members: new Map(), empty: 0, dirty: true }; rooms.set(code, r); }
       const old = r.members.get(key);
       if (!old && [...r.members.values()].filter(m => m.ws).length >= MAX_PLAYERS) return send(ws, { t: 'err', e: 'full' });

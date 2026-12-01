@@ -1845,7 +1845,26 @@ function drawHaz(cx,cy){const sk=S.sky;drawPhT(cx,cy);if(S.phFx>0){S.phFx-=1/60;
   ctx.restore()}
 /* ---------- multijogador (room) ---------- */
 let ROOM=null,CO=null;const CO_COLS=['#34808c','#7a3b2e','#3d3a7a','#8a7a2e','#5a3a6a','#b8443a','#4d6b2f','#c9a227'];
-setTimeout(async()=>{try{if(window.claude&&claude.use)ROOM=await claude.use('room')}catch(e){ROOM=null}if(!ROOM&&!(window.claude&&window.claude.use))ROOM=peerRoom()},0);
+setTimeout(async()=>{try{if(window.claude&&claude.use)ROOM=await claude.use('room')}catch(e){ROOM=null}if(!ROOM&&!(window.claude&&window.claude.use))ROOM=window.__P2P?peerRoom():wsRoom()},0);
+const RELAY='wss://lanterna-salas.onrender.com';
+function wsRoom(){return{join:async(name,opt)=>{opt=opt||{};const code=String(name).replace(/^lant-/,'').replace(/[^a-z0-9]/gi,'').toLowerCase();
+  let key='';try{key=sessionStorage.getItem('lanterna.coKey')||''}catch(e){}if(!key){key='k'+Math.random().toString(36).slice(2,10);try{sessionStorage.setItem('lanterna.coKey',key)}catch(e){}}
+  const me={k:key},cbs=[],gcb=[],url=window.__RELAY||RELAY;let ws=null,list=[],host=null,left=false,dirty=true,iv=0,lostAt=0,rcT=0;
+  const fire=()=>{for(const f of cbs){try{f()}catch(e){}}},note=t=>{try{$('coMsg').textContent=t}catch(e){}},sleep=ms=>new Promise(r=>setTimeout(r,ms)),tx=o=>{try{if(ws&&ws.readyState===1)ws.send(JSON.stringify(o))}catch(e){}};
+  const gone=()=>{if(left)return;left=true;clearInterval(iv);clearTimeout(rcT);try{ws&&ws.close()}catch(e){}for(const f of gcb){try{f()}catch(e){}}};
+  const connect=mode=>new Promise((ok,no)=>{let w,done=false;try{w=new WebSocket(url)}catch(e){return no(e)}const t=setTimeout(()=>{if(!done){done=true;try{w.close()}catch(_){}no(new Error('timeout'))}},mode==='rejoin'?15000:75000);
+    w.onopen=()=>{try{w.send(JSON.stringify({t:'join',room:code,key,create:mode==='create'?1:0,rejoin:mode==='rejoin'?1:0}))}catch(e){}};
+    w.onmessage=ev=>{let d;try{d=JSON.parse(ev.data)}catch(e){return}if(!d)return;if(d.t==='joined'){if(!done){done=true;clearTimeout(t);ws=w;lostAt=0;dirty=true;ok()}}else if(d.t==='err'){if(!done){done=true;clearTimeout(t);try{w.close()}catch(_){}const x=new Error(d.e);x.type=d.e;no(x)}}else if(d.t==='r'&&w===ws){list=Array.isArray(d.list)?d.list:[];host=d.host||null;fire()}};
+    w.onclose=()=>{if(!done){done=true;clearTimeout(t);no(new Error('closed'))}if(w===ws){ws=null;fire();if(!left){if(!lostAt)lostAt=Date.now();retry()}}};w.onerror=()=>{}});
+  const retry=()=>{if(left||rcT)return;rcT=setTimeout(async()=>{rcT=0;if(left||(ws&&ws.readyState===1))return;if(document.visibilityState==='hidden'){retry();return}if(lostAt&&Date.now()-lostAt>120000){gone();return}try{await connect('rejoin');fire()}catch(e){retry()}},1500)};
+  const slow=setTimeout(()=>note('A acordar o servidor… pode demorar até 1 minuto.'),2500);
+  try{if(opt.create)await connect('create');else{const t0=Date.now();for(;;){try{await connect('join');break}catch(e){if(e.type!=='noroom'||Date.now()-t0>60000)throw e;note('À espera do anfitrião…');await sleep(2000)}}}}finally{clearTimeout(slow)}
+  iv=setInterval(()=>{if(!dirty||!ws||ws.readyState!==1||document.visibilityState==='hidden')return;dirty=false;tx({t:'p',p:me})},70);
+  document.addEventListener('visibilitychange',()=>{if(left)return;if(document.visibilityState==='hidden')tx({t:'away'});else{dirty=true;if(!(ws&&ws.readyState===1)){lostAt=Date.now();clearTimeout(rcT);rcT=0;retry()}}});
+  window.addEventListener('pagehide',e=>{if(!e.persisted&&!left){tx({t:'bye'});left=true}});
+  return{presence:o=>{Object.assign(me,o);me.k=key;delete me.hst;dirty=true},onPeers:f=>{cbs.push(f)},onGone:f=>{gcb.push(f)},
+    peers:()=>{const l=list.filter(q=>q&&q.peer!==key).map(q=>({peer:q.peer,sameTab:false,presence:Object.assign({},q.presence||{},{hst:q.peer===host?1:0})}));l.push({peer:key,sameTab:true,presence:Object.assign({},me,{hst:host===key?1:0})});return l},
+    leave:()=>{if(left)return;tx({t:'bye'});left=true;clearInterval(iv);clearTimeout(rcT);const w=ws;setTimeout(()=>{try{w&&w.close()}catch(e){}},150)}}}}}
 const PJS='https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';
 function loadPeerJS(){return new Promise((ok,no)=>{if(window.Peer)return ok();const sc=document.createElement('script');sc.src=PJS;sc.onload=()=>ok();sc.onerror=()=>no(new Error('peerjs'));document.head.appendChild(sc)})}
 function peerRoom(){return{join:async(name,opt)=>{opt=opt||{};await loadPeerJS();const hostId='lanternajogo-'+name.replace(/[^a-z0-9]/gi,'')+'-h';
@@ -1899,13 +1918,13 @@ async function coJoin(code,create){code=String(code||'').toLowerCase().replace(/
   if(!ROOM){$('coMsg').textContent='O multijogador só funciona com a página aberta no Claude, com sessão iniciada.';return}
   $('coMsg').textContent='A ligar…';try{const r=await ROOM.join('lant-'+code,{create:!!create});CO={r,code,j:Date.now(),c:CO_COLS[Math.random()*8|0]};
     r.presence({j:CO.j,c:CO.c,nm:coNick()});if(r.onGone)r.onGone(coGone);r.onPeers(()=>{if(mode==='menu')renderCoop();if(CO&&coPlayers().length>8&&!coPlayers().some(p=>p.sameTab)){coLeave();$('coMsg').textContent='Sala cheia (máximo 8).'}});renderCoop()}
-  catch(e){if(e&&e.type==='taken'&&create){$('coNew').onclick();return}$('coMsg').textContent=create?'Não foi possível criar a sala. Verifica a internet.':'Não encontrei essa sala. Confirma o código ou pede um convite novo.'}}
+  catch(e){if(e&&e.type==='taken'&&create){$('coNew').onclick();return}if(e&&e.type==='full'){$('coMsg').textContent='Sala cheia (máximo 8).';return}$('coMsg').textContent=create?'Não foi possível criar a sala. Verifica a internet.':'Não encontrei essa sala. Confirma o código ou pede um convite novo.'}}
 function coNick(){const v=String(($('coNick')&&$('coNick').value)||'').trim().slice(0,10);store.set('nick',v);return v}
 function toastCo(t){try{txtAt(P.x,P.y-60,t,'#9fdcff');snd(660,0.12,'sine',0.03,-200)}catch(e){}}
 function coGone(){const inGame=S&&S.coop&&mode!=='menu'&&mode!=='over';CO=null;renderCoop();if(inGame){S.coop=0;S.al=[];banner('Perdeste a ligação — continuas sozinho','#e0455a')}else $('coMsg').textContent='Perdeste a ligação à sala.'}
 function coLeave(){if(CO){try{CO.r.leave()}catch(e){}CO=null}renderCoop();$('coMsg').textContent='Até 8 jogadores, presos por uma corda.'}
 function coStart(go){if(!CO)return;CO.run=go;const wait=Math.max(0,Math.min(3000,go-Date.now()));$('coMsg').textContent='A começar…';setTimeout(()=>{$('coop').classList.remove('on');start();S.coop=1;S.al=[];if(!store.get('cape',''))P.cloak=CO.c;banner('Todos juntos! Não se afastem','#ffd27a')},wait)}
-$('coopb').onclick=$('playco').onclick=()=>{try{$('coNick').value=store.get('nick','')}catch(e){}$('modes').classList.remove('on');$('menu').classList.remove('on');$('coop').classList.add('on');renderCoop()};
+$('coopb').onclick=$('playco').onclick=()=>{if(!(window.claude&&window.claude.use)){try{fetch(RELAY.replace('wss:','https:')+'/',{mode:'no-cors'}).catch(()=>{})}catch(e){}}try{$('coNick').value=store.get('nick','')}catch(e){}$('modes').classList.remove('on');$('menu').classList.remove('on');$('coop').classList.add('on');renderCoop()};
 $('coX').onclick=()=>{$('coop').classList.remove('on');showMenu()};
 $('coNew').onclick=()=>{const a='abcdefghjkmnpqrstuvwxyz23456789';let c='';for(let i=0;i<4;i++)c+=a[Math.random()*a.length|0];coJoin(c,true)};
 $('coJoin').onclick=()=>coJoin($('coCode').value);
@@ -2215,8 +2234,9 @@ $('missx').onclick=()=>{$('miss').classList.remove('on');showMenu()};
 function missCheck(){const m=S.mi;if(!m||S.miDone)return;if(m.fail&&m.fail()){S.miDone=1;S.miOk=false;mode='over';snd(200,0.6,'sawtooth',0.05,-100);endRun(false);return}if(m.surv?S.t>=m.lim:m.goal()){S.miDone=1;S.miOk=true;mode='over';snd(523,0.3,'triangle',0.06);setTimeout(()=>snd(784,0.5,'triangle',0.06),200);endRun(false)}else if(!m.surv&&S.t>=m.lim){S.miDone=1;S.miOk=false;mode='over';snd(200,0.6,'sawtooth',0.05,-100);endRun(false)}}
 
 /* ---------- novidades ---------- */
-const VER=298;
+const VER=299;
 const NEWS=[
+  [299,'Online com servidor próprio: já qualquer telemóvel pode ser anfitrião, em Wi-Fi ou dados móveis. Se o servidor estiver a dormir, a primeira sala pode demorar até 1 minuto a abrir.'],
   [298,'Online: quando o anfitrião sai, outro jogador passa a anfitrião e a partida continua para todos.'],
   [297,'Online: vês as armas verdadeiras dos teus amigos (em vez de raios). O jogo não para quando alguém faz pausa ou escolhe um poder. Quem sai da app desaparece da partida até voltar; se o anfitrião sair da app, a partida acaba. O convite leva sempre os amigos à tua sala — já não criam outra sem ti.'],
   [296,'Com amigos: aparece um aviso quando alguém sai ou volta à partida, e a sala mostra quantos jogadores estão (até 8).'],
