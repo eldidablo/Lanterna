@@ -4,6 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>Lanterna</title>
+<meta name="description" content="Lanterna — sobrevive à noite sem fim. Jogo de sobrevivência no browser.">
+<meta name="theme-color" content="#0e1230">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta property="og:title" content="Lanterna">
+<meta property="og:description" content="Sobrevive à noite sem fim.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230e1230'/%3E%3Ccircle cx='32' cy='36' r='22' fill='%23ffb347' opacity='.25'/%3E%3Crect x='22' y='22' width='20' height='26' rx='5' fill='%23ffd27a'/%3E%3Crect x='20' y='18' width='24' height='5' rx='2' fill='%236e6457'/%3E%3Crect x='20' y='47' width='24' height='5' rx='2' fill='%236e6457'/%3E%3Cpath d='M26 18 Q32 8 38 18' stroke='%236e6457' stroke-width='3' fill='none'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230e1230'/%3E%3Ccircle cx='32' cy='36' r='22' fill='%23ffb347' opacity='.25'/%3E%3Crect x='22' y='22' width='20' height='26' rx='5' fill='%23ffd27a'/%3E%3Crect x='20' y='18' width='24' height='5' rx='2' fill='%236e6457'/%3E%3Crect x='20' y='47' width='24' height='5' rx='2' fill='%236e6457'/%3E%3Cpath d='M26 18 Q32 8 38 18' stroke='%236e6457' stroke-width='3' fill='none'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -1826,6 +1835,7 @@ function drawHaz(cx,cy){const sk=S.sky;drawPhT(cx,cy);if(S.phFx>0){S.phFx-=1/60;
 /* ---------- multijogador (room) ---------- */
 let ROOM=null,CO=null;const CO_COLS=['#34808c','#7a3b2e','#3d3a7a','#8a7a2e','#5a3a6a','#b8443a','#4d6b2f','#c9a227'];
 setTimeout(async()=>{try{if(window.claude&&claude.use)ROOM=await claude.use('room')}catch(e){ROOM=null}},0);
+setTimeout(()=>{if(!(window.claude&&window.claude.use)){const b=$('coopb');if(b)b.style.display='none'}},1500);
 function coHost(){if(!CO)return null;const ps=CO.r.peers().filter(p=>p.presence&&p.presence.j);ps.sort((a,b)=>(a.presence.j-b.presence.j)||(a.peer<b.peer?-1:1));return ps[0]||null}
 function coPlayers(){return CO?CO.r.peers().filter(p=>p.presence&&p.presence.j).slice(0,8):[]}
 function renderCoop(){const inR=!!CO;$('coLobby').hidden=inR;$('coIn').hidden=!inR;if(!inR)return;$('coName').textContent=CO.code.toUpperCase();const l=$('coList');l.innerHTML='';const h=coHost();
@@ -2132,8 +2142,9 @@ $('missx').onclick=()=>{$('miss').classList.remove('on');showMenu()};
 function missCheck(){const m=S.mi;if(!m||S.miDone)return;if(m.fail&&m.fail()){S.miDone=1;S.miOk=false;mode='over';snd(200,0.6,'sawtooth',0.05,-100);endRun(false);return}if(m.surv?S.t>=m.lim:m.goal()){S.miDone=1;S.miOk=true;mode='over';snd(523,0.3,'triangle',0.06);setTimeout(()=>snd(784,0.5,'triangle',0.06),200);endRun(false)}else if(!m.surv&&S.t>=m.lim){S.miDone=1;S.miOk=false;mode='over';snd(200,0.6,'sawtooth',0.05,-100);endRun(false)}}
 
 /* ---------- novidades ---------- */
-const VER=289;
+const VER=290;
 const NEWS=[
+  [290,'O jogo já pode correr fora do Claude: ícone próprio, cor da barra no telemóvel e pode ser adicionado ao ecrã inicial. Fora do Claude o botão Com amigos fica escondido.'],
   [289,'Novo poder passivo: Sede — o Frenesi precisa de menos abates e dura mais (lendário: cada abate prolonga-o). Os titãs explodem em faíscas das cores dos seus poderes ao morrer.'],
   [288,'Evento novo: Pirilampos — cada um que apanhas dá +3% de dano até o evento acabar. Conquista nova: Noite de São João.'],
   [287,'Aurora boreal no céu da Tundra. Durante o Frenesi as bordas do ecrã ficam douradas.'],
