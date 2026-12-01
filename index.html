@@ -1266,9 +1266,10 @@ function update(dt){
   if(P.pet){const c=S.cat||(S.cat={x:P.x-20,y:P.y+10,tg:null,f:1,w:0});if(c.tg&&(c.tg.got||c.tg.pull))c.tg=null;if(!c.tg){let bd=380*380;for(const g of S.gems){if(g.pull||g.kind==='chest'||g.kind==='bomb'||g.kind==='magnet')continue;const d=(g.x-P.x)**2+(g.y-P.y)**2;if(d<bd&&d>P.magnet*P.magnet){bd=d;c.tg=g}}}
     const tx=c.tg?c.tg.x:P.x-(P.ldx||1)*26,ty=c.tg?c.tg.y:P.y+12,dx=tx-c.x,dy=ty-c.y,dd=Math.hypot(dx,dy);const sp=c.tg?260:Math.min(260,dd*4);if(dd>3){c.x+=dx/dd*sp*dt;c.y+=dy/dd*sp*dt;c.w+=dt*sp/20;if(Math.abs(dx)>2)c.f=dx>0?1:-1}if(c.tg&&dd<12){c.tg.pull=true;c.tg=null;S.catN=(S.catN||0)+1;if(Math.random()<0.08){snd(880,0.18,'sine',0.03,-300);txtAt(c.x,c.y-16,'miau','#ffd25a')}}if(Math.hypot(c.x-P.x,c.y-P.y)>600){c.x=P.x;c.y=P.y}}
   for(const g of S.gems){const vx=P.x-g.x,vy=P.y-g.y,d=Math.hypot(vx,vy);
+    if(P.ghost)g.pull=false;
     if(g.kind==='fly'&&!g.pull){g.x+=Math.sin(S.t*1.7+g.v)*45*dt;g.y+=Math.cos(S.t*1.3+g.v*1.7)*45*dt;g.life-=dt;if(g.life<=0){g.got=true;continue}}
-    if(g.pull||d<(g.kind==='fly'?70:P.magnet)){g.pull=true;const sp=Math.max(260,600-d);g.x+=vx/(d||1)*sp*dt;g.y+=vy/(d||1)*sp*dt}
-    if(d<P.r+8){g.got=true;collect(g)}}
+    if(!P.ghost&&(g.pull||d<(g.kind==='fly'?70:P.magnet))){g.pull=true;const sp=Math.max(260,600-d);g.x+=vx/(d||1)*sp*dt;g.y+=vy/(d||1)*sp*dt}
+    if(!P.ghost&&d<P.r+8){g.got=true;collect(g)}}
   S.gems=S.gems.filter(g=>!g.got);
   if(S.gems.length>320){let sum=0;const keep=[];for(const g of S.gems){if(g.kind==='xp'&&!g.pull&&Math.hypot(g.x-P.x,g.y-P.y)>450)sum+=g.v;else keep.push(g)}if(sum)keep.push({x:P.x+rnd(-300,300),y:P.y+rnd(-300,300),v:sum,kind:'xp'});S.gems=keep}
   // efeitos
@@ -2234,8 +2235,9 @@ $('missx').onclick=()=>{$('miss').classList.remove('on');showMenu()};
 function missCheck(){const m=S.mi;if(!m||S.miDone)return;if(m.fail&&m.fail()){S.miDone=1;S.miOk=false;mode='over';snd(200,0.6,'sawtooth',0.05,-100);endRun(false);return}if(m.surv?S.t>=m.lim:m.goal()){S.miDone=1;S.miOk=true;mode='over';snd(523,0.3,'triangle',0.06);setTimeout(()=>snd(784,0.5,'triangle',0.06),200);endRun(false)}else if(!m.surv&&S.t>=m.lim){S.miDone=1;S.miOk=false;mode='over';snd(200,0.6,'sawtooth',0.05,-100);endRun(false)}}
 
 /* ---------- novidades ---------- */
-const VER=299;
+const VER=300;
 const NEWS=[
+  [300,'Online: quem está caído (fantasma) já não apanha experiência nem objetos.'],
   [299,'Online com servidor próprio: já qualquer telemóvel pode ser anfitrião, em Wi-Fi ou dados móveis. Se o servidor estiver a dormir, a primeira sala pode demorar até 1 minuto a abrir.'],
   [298,'Online: quando o anfitrião sai, outro jogador passa a anfitrião e a partida continua para todos.'],
   [297,'Online: vês as armas verdadeiras dos teus amigos (em vez de raios). O jogo não para quando alguém faz pausa ou escolhe um poder. Quem sai da app desaparece da partida até voltar; se o anfitrião sair da app, a partida acaba. O convite leva sempre os amigos à tua sala — já não criam outra sem ti.'],
