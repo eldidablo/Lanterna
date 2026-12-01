@@ -181,6 +181,7 @@ details.sec summary,.help details summary{cursor:pointer;padding:14px 2px;color:
 #optl .opt small{display:none}#optl label{font-weight:700}#optl .opt{min-height:52px}
 .cojoin{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:8px;margin-top:10px}.cojoin input{min-height:50px;border-radius:12px;border:1px solid var(--line);background:#0c0f24;color:var(--ink);font:700 20px 'Pixelify Sans',sans-serif;text-align:center;text-transform:uppercase;letter-spacing:.15em}.cojoin .go{margin-top:0}
 .cocode b{font-size:28px;letter-spacing:.2em;color:var(--amb)}
+#coCopy{margin:4px 0 10px}
 #coList div{display:flex;align-items:center;gap:10px;padding:10px 4px;border-bottom:1px solid #ffffff12;text-align:left}#coList i{width:16px;height:16px;border-radius:50%;flex:none}#coList small{margin-left:auto;color:var(--mut)}
 #menu{background:linear-gradient(180deg,#0a0c1e22 0%,#0a0c1e00 35%,#04050f88 100%)}
 #vg{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,rgba(2,3,12,0) 45%,rgba(2,3,12,.5) 100%)}#vg::after{content:'';position:absolute;inset:0;background-image:var(--grain);opacity:.07;mix-blend-mode:overlay}
@@ -278,6 +279,7 @@ body:has(#over.on) #banner,body:has(#over.on) #bcard,body:has(#over.on) #pickfx,
   </div>
   <div id="coIn" hidden>
     <p class="cocode">Sala <b id="coName"></b></p>
+    <button class="go alt" id="coCopy">Copiar convite</button>
     <div id="coList"></div>
     <button class="go" id="coGo">Começar</button>
     <button class="lnk" id="coLeave">Sair da sala</button>
@@ -1837,7 +1839,23 @@ function drawHaz(cx,cy){const sk=S.sky;drawPhT(cx,cy);if(S.phFx>0){S.phFx-=1/60;
   ctx.restore()}
 /* ---------- multijogador (room) ---------- */
 let ROOM=null,CO=null;const CO_COLS=['#34808c','#7a3b2e','#3d3a7a','#8a7a2e','#5a3a6a','#b8443a','#4d6b2f','#c9a227'];
-setTimeout(async()=>{try{if(window.claude&&claude.use)ROOM=await claude.use('room')}catch(e){ROOM=null}},0);
+setTimeout(async()=>{try{if(window.claude&&claude.use)ROOM=await claude.use('room')}catch(e){ROOM=null}if(!ROOM&&!(window.claude&&window.claude.use))ROOM=peerRoom()},0);
+const PJS='https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';
+function loadPeerJS(){return new Promise((ok,no)=>{if(window.Peer)return ok();const sc=document.createElement('script');sc.src=PJS;sc.onload=()=>ok();sc.onerror=()=>no(new Error('peerjs'));document.head.appendChild(sc)})}
+function peerRoom(){return{join:async name=>{await loadPeerJS();const hostId='lanternajogo-'+name.replace(/[^a-z0-9]/gi,'')+'-h',me={},cbs=[],roster=new Map(),conns=new Map();let peer,selfId,isHost=false,hc=null,remote=[],dirty=true,gone=false,iv=0;
+  const fire=()=>{for(const f of cbs){try{f()}catch(e){}}};
+  const open=(id)=>new Promise((ok,no)=>{const p=id?new Peer(id,{debug:0}):new Peer({debug:0});const t=setTimeout(()=>no(new Error('timeout')),9000);p.on('open',x=>{clearTimeout(t);ok(p)});p.on('error',e=>{clearTimeout(t);try{p.destroy()}catch(_){}no(e)})});
+  try{peer=await open(hostId);isHost=true}catch(e){if(!e||e.type!=='unavailable-id')throw e;peer=await open(null)}
+  selfId=peer.id;
+  if(isHost){peer.on('connection',c=>{c.on('open',()=>{conns.set(c.peer,c);dirty=true});c.on('data',d=>{if(d&&d.p&&typeof d.p==='object'){roster.set(c.peer,d.p);dirty=true}});const bye=()=>{conns.delete(c.peer);roster.delete(c.peer);dirty=true;fire()};c.on('close',bye);c.on('error',bye)});
+    iv=setInterval(()=>{if(!dirty)return;dirty=false;const list=[{peer:selfId,presence:me}];for(const [k,v] of roster)list.push({peer:k,presence:v});for(const c of conns.values()){try{c.send({r:list})}catch(e){}}fire()},70)}
+  else{hc=peer.connect(hostId,{reliable:true});await new Promise((ok,no)=>{const t=setTimeout(()=>no(new Error('timeout')),9000);hc.on('open',()=>{clearTimeout(t);ok()});hc.on('error',e=>{clearTimeout(t);no(e)})});
+    hc.on('data',d=>{if(d&&Array.isArray(d.r)){remote=d.r;fire()}});hc.on('close',()=>{gone=true;remote=[];fire();try{$('coMsg').textContent='O anfitrião saiu da sala.'}catch(e){}});
+    iv=setInterval(()=>{if(!dirty||gone)return;dirty=false;try{hc.send({p:me})}catch(e){}},70)}
+  return{presence:o=>{Object.assign(me,o);dirty=true},onPeers:f=>{cbs.push(f)},
+    peers:()=>{if(isHost){const l=[{peer:selfId,sameTab:true,presence:me}];for(const [k,v] of roster)l.push({peer:k,sameTab:false,presence:v});return l}
+      const l=remote.filter(q=>q&&q.peer!==selfId).map(q=>({peer:q.peer,sameTab:false,presence:q.presence||{}}));l.push({peer:selfId,sameTab:true,presence:me});return l},
+    leave:()=>{clearInterval(iv);try{peer.destroy()}catch(e){}}}}}}
 setTimeout(()=>{if(!(window.claude&&window.claude.use)){if(location.protocol==='https:'&&'serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}}},1500);
 function coHost(){if(!CO)return null;const ps=CO.r.peers().filter(p=>p.presence&&p.presence.j);ps.sort((a,b)=>(a.presence.j-b.presence.j)||(a.peer<b.peer?-1:1));return ps[0]||null}
 function coPlayers(){return CO?CO.r.peers().filter(p=>p.presence&&p.presence.j).slice(0,8):[]}
@@ -1847,15 +1865,20 @@ function renderCoop(){const inR=!!CO;$('coLobby').hidden=inR;$('coIn').hidden=!i
   if(h&&!h.sameTab&&h.presence.go&&h.presence.go!==CO.lastGo&&mode==='menu'&&$('coop').classList.contains('on')&&(Date.now()-h.presence.go<6000||(h.presence.run===h.presence.go&&!h.presence.dd))){CO.lastGo=h.presence.go;coStart(h.presence.go)}}
 async function coJoin(code){code=String(code||'').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,6);if(!code){$('coMsg').textContent='Escreve um código.';return}
   if(!ROOM){$('coMsg').textContent='O multijogador só funciona com a página aberta no Claude, com sessão iniciada.';return}
-  $('coMsg').textContent='A entrar…';try{const r=await ROOM.join('lant-'+code);CO={r,code,j:Date.now(),c:CO_COLS[Math.random()*8|0]};
+  $('coMsg').textContent='A ligar…';try{const r=await ROOM.join('lant-'+code);CO={r,code,j:Date.now(),c:CO_COLS[Math.random()*8|0]};
     r.presence({j:CO.j,c:CO.c});r.onPeers(()=>{if(mode==='menu')renderCoop();if(CO&&coPlayers().length>8&&!coPlayers().some(p=>p.sameTab)){coLeave();$('coMsg').textContent='Sala cheia (máximo 8).'}});renderCoop()}
-  catch(e){$('coMsg').textContent='Não foi possível entrar na sala.'}}
+  catch(e){$('coMsg').textContent='Não foi possível ligar à sala. Verifica a internet e tenta outra vez.'}}
 function coLeave(){if(CO){try{CO.r.leave()}catch(e){}CO=null}renderCoop();$('coMsg').textContent='Até 8 jogadores, presos por uma corda.'}
 function coStart(go){if(!CO)return;CO.run=go;const wait=Math.max(0,Math.min(3000,go-Date.now()));$('coMsg').textContent='A começar…';setTimeout(()=>{$('coop').classList.remove('on');start();S.coop=1;S.al=[];if(!store.get('cape',''))P.cloak=CO.c;banner('Todos juntos! Não se afastem','#ffd27a')},wait)}
 $('coopb').onclick=$('playco').onclick=()=>{$('modes').classList.remove('on');$('menu').classList.remove('on');$('coop').classList.add('on');renderCoop()};
 $('coX').onclick=()=>{$('coop').classList.remove('on');showMenu()};
 $('coNew').onclick=()=>{const a='abcdefghjkmnpqrstuvwxyz23456789';let c='';for(let i=0;i<4;i++)c+=a[Math.random()*a.length|0];coJoin(c)};
-$('coJoin').onclick=()=>coJoin($('coCode').value);$('coLeave').onclick=coLeave;
+$('coJoin').onclick=()=>coJoin($('coCode').value);
+$('coCopy').onclick=async()=>{if(!CO)return;const web=!(window.claude&&window.claude.use)&&/^https?:$/.test(location.protocol),C=CO.code.toUpperCase(),url=web?location.origin+location.pathname+'?sala='+CO.code:'',txt='Joga Lanterna comigo! Sala '+C+(url?' → '+url:''),b=$('coCopy');
+  try{if(navigator.share&&web&&matchMedia('(pointer:coarse)').matches){await navigator.share({title:'Lanterna',text:'Joga Lanterna comigo! Sala '+C,url});return}}catch(e){if(e&&e.name==='AbortError')return}
+  let ok=false;try{await navigator.clipboard.writeText(url||C);ok=true}catch(e){try{const ta=document.createElement('textarea');ta.value=url||C;document.body.appendChild(ta);ta.select();ok=document.execCommand('copy');ta.remove()}catch(_){}}
+  b.textContent=ok?'Copiado!':'Código: '+C;setTimeout(()=>{b.textContent='Copiar convite'},1800)};
+setTimeout(()=>{try{const q=new URLSearchParams(location.search).get('sala');if(q&&mode==='menu'&&!CO){$('menu').classList.remove('on');$('coop').classList.add('on');renderCoop();coJoin(q)}}catch(e){}},1700);$('coLeave').onclick=coLeave;
 $('coGo').onclick=()=>{if(!CO)return;const go=Date.now()+1500;CO.lastGo=go;CO.r.presence({go});coStart(go)};
 function coTick(dt){if(!S.coop||!CO)return;if(S.mapSyncT>0)S.mapSyncT-=dt;S.coN=Math.max(S.coN||1,coPlayers().length);const pw=Object.values(S.w).reduce((a,w)=>a+w.lv,0);
   CO.r.presence({run:CO.run,x:Math.round(P.x),y:Math.round(P.y),f:P.face>0?1:-1,c:P.cloak||CO.c,g:P.ghost?1:0,rv:P.ghost?Math.round((P.revT||0)*10):0,h:Math.round(clamp(P.hp/P.maxHp,0,1)*100),b:MAPSEQ.indexOf(S.biome),l:S.lvl,pg:S.pingAt||0,dd:S.dying||mode==='over'?1:0});
@@ -2145,8 +2168,9 @@ $('missx').onclick=()=>{$('miss').classList.remove('on');showMenu()};
 function missCheck(){const m=S.mi;if(!m||S.miDone)return;if(m.fail&&m.fail()){S.miDone=1;S.miOk=false;mode='over';snd(200,0.6,'sawtooth',0.05,-100);endRun(false);return}if(m.surv?S.t>=m.lim:m.goal()){S.miDone=1;S.miOk=true;mode='over';snd(523,0.3,'triangle',0.06);setTimeout(()=>snd(784,0.5,'triangle',0.06),200);endRun(false)}else if(!m.surv&&S.t>=m.lim){S.miDone=1;S.miOk=false;mode='over';snd(200,0.6,'sawtooth',0.05,-100);endRun(false)}}
 
 /* ---------- novidades ---------- */
-const VER=292;
+const VER=293;
 const NEWS=[
+  [293,'Jogar com amigos funciona também no site: cria a sala, carrega em Copiar convite e manda o link — quem abrir entra logo na tua sala.'],
   [292,'Botão Jogar com amigos no menu, logo por baixo de Jogar. Todos os inimigos feridos mostram agora a barra de vida (antes alguns não mostravam).'],
   [291,'No site (lanterna-seven.vercel.app) o jogo instala-se como app e funciona sem internet depois da primeira visita.'],
   [290,'O jogo já pode correr fora do Claude: ícone próprio, cor da barra no telemóvel e pode ser adicionado ao ecrã inicial. Fora do Claude o botão Com amigos fica escondido.'],
