@@ -253,6 +253,7 @@ body:has(#over.on) #banner,body:has(#over.on) #bcard,body:has(#over.on) #pickfx,
   <div class="curse" id="curse" hidden><button class="tg" id="cmin" aria-label="Menos maldição">−</button><div><b id="cval"></b><small id="cdesc2"></small></div><button class="tg" id="cplus" aria-label="Mais maldição">+</button></div>
   <button class="go" id="resumeb" style="display:none">Continuar partida</button>
   <button class="go" id="play">Jogar</button>
+  <button class="go alt" id="playco" style="margin-top:10px">Jogar com amigos</button>
   <nav class="mnav"><button id="modesb">Modos</button><button id="shopb">Loja <span id="mgold"></span></button><button id="moreb">Mais <span id="newsdot"></span></button></nav>
   <p class="tip" id="tip" hidden></p>
 </div></div>
@@ -262,7 +263,7 @@ body:has(#over.on) #banner,body:has(#over.on) #bcard,body:has(#over.on) #pickfx,
   <button class="go alt" id="shortb">Noite rápida · 3× mais depressa</button>
   <button class="go alt" id="ruinb">Atalho · começa na fase III</button>
   <button class="go alt" id="dailyb">Desafios</button>
-  <button class="go alt" id="coopb">Com amigos</button>
+  <button class="go alt" id="coopb" style="display:none">Com amigos</button>
   <button class="go alt" id="missb">Missões</button>
   <details class="code"><summary>Código de partida</summary><p>Partilha a tua escolha (personagem, mapa e maldição) com um amigo, ou cola o código que te deram.</p><div class="two"><button class="go alt" id="codecp">Copiar o meu</button><button class="go alt" id="codeuse">Usar código</button></div><input id="codein" aria-label="Código de partida" placeholder="ex.: LUMI-RUINS-0" autocomplete="off"><p id="codemsg" class="tip"></p></details>
   <button class="lnk" id="modesx">Voltar</button>
@@ -1432,7 +1433,7 @@ function draw(){
       else if(kind==='grave'){ctx.fillStyle='rgba(170,180,200,0.06)';ctx.beginPath();ctx.ellipse(X,Y,60*a.v,14,0,0,TAU);ctx.fill()}
       else{ctx.fillStyle='rgba(200,210,230,0.35)';ctx.fillRect(X,Y,1.5,1.5)}}}
   // inimigos
-  {let vn=0;const crowd=(S._visN||0)>(GLOW?140:90)&&OPT.lod!==false;for(const e of S.en){const mg=60+(e.heavy?e.r:0);if(e.x<cx-mg||e.x>cx+DW+mg||e.y<cy-mg||e.y>cy+DH+mg)continue;vn++;if(e.mut&&e.mut.includes('swift')&&!e.frz){const dx=e.x-P.x,dy=e.y-P.y,d=Math.hypot(dx,dy)||1,ux=dx/d,uy=dy/d,px=-uy,py=ux;ctx.strokeStyle='rgba(255,255,255,.22)';ctx.lineWidth=2;ctx.lineCap='round';ctx.beginPath();for(const o of[-0.45,0,0.45]){const sx=e.x+px*e.r*o+ux*e.r*0.6,sy=e.y+py*e.r*o+uy*e.r*0.6;ctx.moveTo(sx,sy);ctx.lineTo(sx+ux*e.r*(o?1.3:2),sy+uy*e.r*(o?1.3:2))}ctx.stroke();ctx.lineCap='butt'}if(crowd&&eLod(e)){const c=eSpr(e,((S.t*7+(e.ph||0)*5)|0)%3);ctx.drawImage(c,e.x-c.h,e.y-c.h,c.h*2,c.h*2);if(e.hp<e.mhp&&e.mhp>40){ctx.fillStyle='#000a';ctx.fillRect(e.x-e.r,e.y-e.r-10,e.r*2,4);ctx.fillStyle='#e0455a';ctx.fillRect(e.x-e.r,e.y-e.r-10,e.r*2*clamp(e.hp/e.mhp,0,1),4)}if(e.mut)drawMut(e);continue}if(e.phase){ctx.globalAlpha=Math.sin(S.t*3+e.ph)>0.6?0.25:0.85}drawEnemy(e);ctx.globalAlpha=1;drawMut(e)}S._visN=vn}
+  {let vn=0;const crowd=(S._visN||0)>(GLOW?140:90)&&OPT.lod!==false;for(const e of S.en){const mg=60+(e.heavy?e.r:0);if(e.x<cx-mg||e.x>cx+DW+mg||e.y<cy-mg||e.y>cy+DH+mg)continue;vn++;if(e.mut&&e.mut.includes('swift')&&!e.frz){const dx=e.x-P.x,dy=e.y-P.y,d=Math.hypot(dx,dy)||1,ux=dx/d,uy=dy/d,px=-uy,py=ux;ctx.strokeStyle='rgba(255,255,255,.22)';ctx.lineWidth=2;ctx.lineCap='round';ctx.beginPath();for(const o of[-0.45,0,0.45]){const sx=e.x+px*e.r*o+ux*e.r*0.6,sy=e.y+py*e.r*o+uy*e.r*0.6;ctx.moveTo(sx,sy);ctx.lineTo(sx+ux*e.r*(o?1.3:2),sy+uy*e.r*(o?1.3:2))}ctx.stroke();ctx.lineCap='butt'}if(crowd&&eLod(e)){const c=eSpr(e,((S.t*7+(e.ph||0)*5)|0)%3);ctx.drawImage(c,e.x-c.h,e.y-c.h,c.h*2,c.h*2);if(e.mut)drawMut(e);hpBar(e);continue}if(e.phase){ctx.globalAlpha=Math.sin(S.t*3+e.ph)>0.6?0.25:0.85}drawEnemy(e);ctx.globalAlpha=1;drawMut(e);hpBar(e)}S._visN=vn}
   if(S.cat&&P.pet){const c=S.cat,b=Math.abs(Math.sin(c.w))*2;ctx.save();ctx.globalAlpha=1;ctx.translate(c.x,c.y);ctx.scale(c.f,1);ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(0,7,9,3,0,0,TAU);ctx.fill();ctx.fillStyle='#15121a';ctx.beginPath();ctx.ellipse(0,1-b*0.5,9,5.5,0,0,TAU);ctx.fill();ctx.beginPath();ctx.arc(8,-4-b,5,0,TAU);ctx.fill();ctx.beginPath();ctx.moveTo(5,-7-b);ctx.lineTo(6,-12-b);ctx.lineTo(9,-8-b);ctx.moveTo(9,-8-b);ctx.lineTo(12,-12-b);ctx.lineTo(12,-6-b);ctx.fill();ctx.strokeStyle='#15121a';ctx.lineWidth=2.5;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(-8,0);ctx.quadraticCurveTo(-15,-3,-13,-11+Math.sin(S.t*4)*2);ctx.stroke();ctx.fillRect(-6,4,2.5,4-b);ctx.fillRect(4,4,2.5,4+b-2);ctx.fillStyle='#ffd25a';ctx.fillRect(8,-6-b,2,2);ctx.fillRect(11,-6-b,1.6,2);ctx.restore()}
   drawAllies();
   if(P.ghost){ctx.save();ctx.globalAlpha=0.45;drawPlayer();ctx.restore();const k=clamp((P.revT||0)/3,0,1);ctx.strokeStyle='rgba(255,255,255,.18)';ctx.lineWidth=4;ctx.beginPath();ctx.arc(P.x,P.y-2,26,0,TAU);ctx.stroke();if(k>0){ctx.strokeStyle='#ffd27a';ctx.beginPath();ctx.arc(P.x,P.y-2,26,-Math.PI/2,-Math.PI/2+TAU*k);ctx.stroke()}}else drawPlayer();
@@ -1618,8 +1619,9 @@ function drawEnemy(e){
   const ey=e.type==='bat'?-e.r*0.15:e.type==='boss'?-e.r*0.3:-e.r*0.2,ex=e.r*0.32,es=Math.max(2,e.r*0.16),lk=clamp((P.x-e.x)/200,-1,1)*es*0.5;
   ctx.fillStyle=eye;ctx.beginPath();ctx.arc(-ex+lk,ey,es,0,TAU);ctx.arc(ex+lk,ey,es,0,TAU);ctx.fill();
   if(!fl&&es>=2){if(eye==='#fff6d8'){const ly=clamp((P.y-e.y)/200,-1,1)*es*0.35;ctx.fillStyle='#14101c';ctx.beginPath();ctx.arc(-ex+lk*1.6,ey+ly,es*0.5,0,TAU);ctx.fill();ctx.beginPath();ctx.arc(ex+lk*1.6,ey+ly,es*0.5,0,TAU);ctx.fill()}else if(eye!=='#1a1010'){ctx.fillStyle='rgba(255,255,255,.75)';ctx.fillRect(-ex+lk-es*0.55,ey-es*0.55,es*0.5,es*0.5);ctx.fillRect(ex+lk-es*0.55,ey-es*0.55,es*0.5,es*0.5)}}
-  ctx.restore();
-  if(e.elite||(!ENEMY[e.type].big&&e.hp<e.mhp&&e.mhp>40)){ctx.fillStyle='#000a';ctx.fillRect(e.x-e.r,e.y-e.r-10,e.r*2,4);ctx.fillStyle='#e0455a';ctx.fillRect(e.x-e.r,e.y-e.r-10,e.r*2*clamp(e.hp/e.mhp,0,1),4)}}
+  ctx.restore()}
+function hpBar(e){if(e.hp<=0||!(e.hp<e.mhp||e.elite)||e.heavy||e===S.boss||e.under||HPNO.has(e.type))return;const w=Math.max(18,e.r*2),x=e.x-w/2,y=e.y-e.r-10;ctx.fillStyle='#000a';ctx.fillRect(x-1,y-1,w+2,6);ctx.fillStyle=e.elite?'#ffb347':'#e0455a';ctx.fillRect(x,y,w*clamp(e.hp/e.mhp,0,1),4)}
+const HPNO=new Set(['goldy','snuffer','lamp','merchant','queen']);
 function drawPlayer(){
   const x=P.x,y=P.y,bob=Math.sin(P.walk)*1.5,f=P.face||1;
   {const lt=P.oil>0&&!P.ghost?clamp(P.oil/60,0.3,1):0;ctx.fillStyle='rgba(0,0,0,0.3)';ctx.beginPath();ctx.ellipse(x-f*lt*3,y+14,13+lt*3,4.5,0,0,TAU);ctx.fill();if(lt){ctx.globalAlpha=0.22*lt;ctx.beginPath();ctx.moveTo(x-6,y+13);ctx.lineTo(x-f*(30+lt*14),y+16+Math.sin(S.t*11)*0.8);ctx.lineTo(x-f*(32+lt*14),y+11);ctx.lineTo(x+6,y+11);ctx.fill();ctx.globalAlpha=1}
@@ -1836,7 +1838,7 @@ function drawHaz(cx,cy){const sk=S.sky;drawPhT(cx,cy);if(S.phFx>0){S.phFx-=1/60;
 /* ---------- multijogador (room) ---------- */
 let ROOM=null,CO=null;const CO_COLS=['#34808c','#7a3b2e','#3d3a7a','#8a7a2e','#5a3a6a','#b8443a','#4d6b2f','#c9a227'];
 setTimeout(async()=>{try{if(window.claude&&claude.use)ROOM=await claude.use('room')}catch(e){ROOM=null}},0);
-setTimeout(()=>{if(!(window.claude&&window.claude.use)){const b=$('coopb');if(b)b.style.display='none';if(location.protocol==='https:'&&'serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}}},1500);
+setTimeout(()=>{if(!(window.claude&&window.claude.use)){if(location.protocol==='https:'&&'serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}}},1500);
 function coHost(){if(!CO)return null;const ps=CO.r.peers().filter(p=>p.presence&&p.presence.j);ps.sort((a,b)=>(a.presence.j-b.presence.j)||(a.peer<b.peer?-1:1));return ps[0]||null}
 function coPlayers(){return CO?CO.r.peers().filter(p=>p.presence&&p.presence.j).slice(0,8):[]}
 function renderCoop(){const inR=!!CO;$('coLobby').hidden=inR;$('coIn').hidden=!inR;if(!inR)return;$('coName').textContent=CO.code.toUpperCase();const l=$('coList');l.innerHTML='';const h=coHost();
@@ -1850,7 +1852,7 @@ async function coJoin(code){code=String(code||'').toLowerCase().replace(/[^a-z0-
   catch(e){$('coMsg').textContent='Não foi possível entrar na sala.'}}
 function coLeave(){if(CO){try{CO.r.leave()}catch(e){}CO=null}renderCoop();$('coMsg').textContent='Até 8 jogadores, presos por uma corda.'}
 function coStart(go){if(!CO)return;CO.run=go;const wait=Math.max(0,Math.min(3000,go-Date.now()));$('coMsg').textContent='A começar…';setTimeout(()=>{$('coop').classList.remove('on');start();S.coop=1;S.al=[];if(!store.get('cape',''))P.cloak=CO.c;banner('Todos juntos! Não se afastem','#ffd27a')},wait)}
-$('coopb').onclick=()=>{$('modes').classList.remove('on');$('menu').classList.remove('on');$('coop').classList.add('on');renderCoop()};
+$('coopb').onclick=$('playco').onclick=()=>{$('modes').classList.remove('on');$('menu').classList.remove('on');$('coop').classList.add('on');renderCoop()};
 $('coX').onclick=()=>{$('coop').classList.remove('on');showMenu()};
 $('coNew').onclick=()=>{const a='abcdefghjkmnpqrstuvwxyz23456789';let c='';for(let i=0;i<4;i++)c+=a[Math.random()*a.length|0];coJoin(c)};
 $('coJoin').onclick=()=>coJoin($('coCode').value);$('coLeave').onclick=coLeave;
@@ -2143,8 +2145,9 @@ $('missx').onclick=()=>{$('miss').classList.remove('on');showMenu()};
 function missCheck(){const m=S.mi;if(!m||S.miDone)return;if(m.fail&&m.fail()){S.miDone=1;S.miOk=false;mode='over';snd(200,0.6,'sawtooth',0.05,-100);endRun(false);return}if(m.surv?S.t>=m.lim:m.goal()){S.miDone=1;S.miOk=true;mode='over';snd(523,0.3,'triangle',0.06);setTimeout(()=>snd(784,0.5,'triangle',0.06),200);endRun(false)}else if(!m.surv&&S.t>=m.lim){S.miDone=1;S.miOk=false;mode='over';snd(200,0.6,'sawtooth',0.05,-100);endRun(false)}}
 
 /* ---------- novidades ---------- */
-const VER=291;
+const VER=292;
 const NEWS=[
+  [292,'Botão Jogar com amigos no menu, logo por baixo de Jogar. Todos os inimigos feridos mostram agora a barra de vida (antes alguns não mostravam).'],
   [291,'No site (lanterna-seven.vercel.app) o jogo instala-se como app e funciona sem internet depois da primeira visita.'],
   [290,'O jogo já pode correr fora do Claude: ícone próprio, cor da barra no telemóvel e pode ser adicionado ao ecrã inicial. Fora do Claude o botão Com amigos fica escondido.'],
   [289,'Novo poder passivo: Sede — o Frenesi precisa de menos abates e dura mais (lendário: cada abate prolonga-o). Os titãs explodem em faíscas das cores dos seus poderes ao morrer.'],
