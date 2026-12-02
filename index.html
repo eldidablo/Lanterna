@@ -147,6 +147,7 @@ button:focus-visible{outline:3px solid #7fd6ff;outline-offset:2px}
 .mnav button:hover,.lnk:hover,.mnav button:focus-visible{color:var(--ink)}
 .mnav span{color:#ffd25a;font-size:13px}#newsdot{color:#e0455a}
 .lnk{display:block;margin:14px auto 0}
+.ov .box>.lnk:last-child{position:sticky;bottom:calc(env(safe-area-inset-bottom) + 6px);z-index:5;background:rgba(14,16,38,.94);border:1px solid rgba(243,234,215,.18);color:#f3ead7;min-width:min(240px,80%);box-shadow:0 6px 18px rgba(0,0,0,.45)}
 #modes .go,#more .go{font-size:18px;min-height:50px}
 .mini .cdesc{min-height:0;margin:0;font-size:13px}
 [hidden]{display:none!important}.stats{text-align:center}
@@ -265,7 +266,7 @@ body:has(#over.on) #banner,body:has(#over.on) #bcard,body:has(#over.on) #pickfx,
   <button class="go" id="resumeb" style="display:none">Continuar partida</button>
   <button class="go" id="play">Jogar</button>
   <button class="go alt" id="playco" style="margin-top:10px">Jogar com amigos</button>
-  <nav class="mnav"><button id="modesb">Modos</button><button id="shopb">Loja <span id="mgold"></span></button><button id="moreb">Mais <span id="newsdot"></span></button></nav>
+  <nav class="mnav"><button id="modesb" hidden>Modos</button><button id="shopb">Loja <span id="mgold"></span></button><button id="moreb">Mais <span id="newsdot"></span></button></nav>
   <p class="tip" id="tip" hidden></p>
 </div></div>
 
@@ -303,7 +304,7 @@ body:has(#over.on) #banner,body:has(#over.on) #bcard,body:has(#over.on) #pickfx,
 
 <div class="ov" id="more"><div class="box">
   <h2>Mais</h2>
-  <button class="go alt" id="talm">Talentos</button>
+  <button class="go alt" id="talm" hidden>Talentos</button>
   <button class="go alt" id="achb">Conquistas <span id="achn"></span></button>
   <button class="go alt" id="arcb">Arquivo</button>
   <button class="go alt" id="optm">Opções</button>
@@ -1983,7 +1984,7 @@ function renderChars(){const box=$('chars'),gold=store.get('gold',0),ag=achGot()
     b.onclick=()=>{if(!own.includes(c.id)&&c.ach){flashDesc(c.n+': desbloqueia com a conquista «'+ACH.find(a=>a.id===c.ach).n+'» ('+ACH.find(a=>a.id===c.ach).d.toLowerCase()+').');return}
       if(!own.includes(c.id)){if(gold>=c.cost){store.set('gold',gold-c.cost);store.set('chars',own.concat(c.id));snd(700,0.3,'triangle',0.05,500)}else{flashDesc('Faltam '+(c.cost-gold)+' de ouro para '+c.n+'.');return}}
       charSel=c.id;store.set('char',c.id);renderChars()};box.appendChild(b)});
-  const ch=CHARS.find(c=>c.id===charSel)||CHARS[0];$('chmsg').textContent=ch.d+' · '+(FLN[ch.id]||'Clarão');$('chpn').textContent=ch.n;drawHero($('chpc').getContext('2d'),store.get('cape','')||ch.cloak,96,ch.id);let d=$('cdesc');if(!d){d=document.createElement('p');d.id='cdesc';d.className='cdesc';$('maps').parentNode.after(d)}d.textContent='';{const tb=$('talb'),own2=owned().includes(ch.id);tb.style.display=own2?'block':'none';tb.textContent='Talentos de '+ch.n+' ('+talLv(ch.id)+'/3)'}
+  const ch=CHARS.find(c=>c.id===charSel)||CHARS[0];$('chmsg').textContent=ch.d+' · '+(FLN[ch.id]||'Clarão');$('chpn').textContent=ch.n;drawHero($('chpc').getContext('2d'),store.get('cape','')||ch.cloak,96,ch.id);let d=$('cdesc');if(!d){d=document.createElement('p');d.id='cdesc';d.className='cdesc';$('maps').parentNode.after(d)}d.textContent='';{const tb=$('talb'),own2=owned().includes(ch.id);tb.style.display='none';tb.textContent='Talentos de '+ch.n+' ('+talLv(ch.id)+'/3)'}
   $('mgold').textContent='● '+store.get('gold',0)}
 function renderMaps(){const box=$('maps');box.innerHTML='';if(!BIOMES.find(b=>b.id===biomeSel&&biomeOpen(b)))biomeSel='forest';
   for(const b of BIOMES){const op=biomeOpen(b),bt=document.createElement('button');bt.className='mp'+(op?'':' lock');bt.setAttribute('role','radio');bt.setAttribute('aria-checked',String(b.id===biomeSel));bt.style.background=`linear-gradient(160deg,${b.bush[1]},${b.bg})`;
@@ -2731,8 +2732,9 @@ $('missx').onclick=()=>{$('miss').classList.remove('on');showMenu()};
 function missCheck(){const m=S.mi;if(!m||S.miDone)return;if(m.fail&&m.fail()){S.miDone=1;S.miOk=false;mode='over';snd(200,0.6,'sawtooth',0.05,-100);endRun(false);return}if(m.surv?S.t>=m.lim:m.goal()){S.miDone=1;S.miOk=true;mode='over';snd(523,0.3,'triangle',0.06);setTimeout(()=>snd(784,0.5,'triangle',0.06),200);endRun(false)}else if(!m.surv&&S.t>=m.lim){S.miDone=1;S.miOk=false;mode='over';snd(200,0.6,'sawtooth',0.05,-100);endRun(false)}}
 
 /* ---------- novidades ---------- */
-const VER=352;
+const VER=353;
 const NEWS=[
+  [353,'O menu ficou mais simples: saíram os Modos e os Talentos. Nas páginas compridas (Loja, Conquistas, Arquivo, Opções…) o botão Voltar fica sempre visível em baixo.'],
   [352,'Dança das lanternas: os ladrilhos caem onde está a nota que toca (notas agudas à direita, graves à esquerda), com um teclado em baixo. Toca onde vai cair a nota ou arrasta para os lados. Lá em cima vês o ouro e a XP que vais ganhar e a vida que vais perder: cada falha soma uma percentagem que só é tirada no fim da música — com 1% de vida não podes falhar nenhuma. As notas longas ficam verdes enquanto as aguentas. Os botões e o resto do ecrã escondem-se durante a música.'],
   [351,'Jogar começa sempre a história do início, sem escolher ato.'],
   [350,'A Dança das lanternas passa a acontecer sempre no fim de cada fase, também na primeira: acaba mesmo quando a fase muda. Durante a música os bichos (e chefes) desaparecem e voltam no fim, o teu boneco não ataca, e as missões da história ficam em pausa. Mexes-te só na linha de baixo: toca numa faixa e ele vai lá sozinho, ou arrasta para os lados (setas e A/D também servem).'],
