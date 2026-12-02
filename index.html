@@ -262,6 +262,7 @@ body:has(#over.on) #banner,body:has(#over.on) #bcard,body:has(#over.on) #pickfx,
   <button class="go" id="play">Jogar</button>
   <button class="go alt" id="playco" style="margin-top:10px">Jogar com amigos</button>
   <button class="go alt" id="playrit" style="margin-top:10px">Lanterna ao ritmo <small style="color:#b78cff">· novo</small></button>
+  <a class="go alt" id="play3d" href="https://lanterna-seven.vercel.app/3d/" target="_blank" rel="noopener" style="margin-top:10px;display:block;text-align:center;text-decoration:none;line-height:54px">Lanterna 3D <small style="color:#7fd6ff">· protótipo</small></a>
   <nav class="mnav"><button id="modesb">Modos</button><button id="shopb">Loja <span id="mgold"></span></button><button id="moreb">Mais <span id="newsdot"></span></button></nav>
   <p class="tip" id="tip" hidden></p>
 </div></div>
@@ -2625,8 +2626,9 @@ $('missx').onclick=()=>{$('miss').classList.remove('on');showMenu()};
 function missCheck(){const m=S.mi;if(!m||S.miDone)return;if(m.fail&&m.fail()){S.miDone=1;S.miOk=false;mode='over';snd(200,0.6,'sawtooth',0.05,-100);endRun(false);return}if(m.surv?S.t>=m.lim:m.goal()){S.miDone=1;S.miOk=true;mode='over';snd(523,0.3,'triangle',0.06);setTimeout(()=>snd(784,0.5,'triangle',0.06),200);endRun(false)}else if(!m.surv&&S.t>=m.lim){S.miDone=1;S.miOk=false;mode='over';snd(200,0.6,'sawtooth',0.05,-100);endRun(false)}}
 
 /* ---------- novidades ---------- */
-const VER=337;
+const VER=338;
 const NEWS=[
+  [338,'Protótipo Lanterna 3D: uma aventura curta em terceira pessoa numa floresta escura, só com a luz da lanterna. Acende as três lamparinas antigas, foge das sombras erguendo a lanterna e chega à árvore-farol. Está no menu.'],
   [337,'Ritmo online: na sala de Jogar com amigos o anfitrião escolhe Modo: Ritmo. Todos tocam a mesma música e os mesmos bichos ao mesmo tempo, com a classificação ao vivo no canto. Se a tua chama se apagar ficas a ver — um amigo que chegue a combo ×30 reacende-te, ou voltas na noite seguinte. Entre noites há 12 s para escolher a bênção.'],
   [336,'Novo modo em teste: Lanterna ao ritmo. Ficas no centro e os bichos chegam ao compasso da música por quatro caminhos — toca do lado deles quando chegam ao anel. Esqueletos levam dois toques, as lesmas verdes pedem o dedo pousado, as fadas azuis não se tocam (dão óleo). Quatro noites cada vez mais rápidas, uma bênção entre noites e a Grande Sombra no fim. Falhar gasta óleo; o combo alarga a luz.'],
   [335,'Mais bateria sem perder qualidade: as sombras de papel passam a ser feitas numa só passagem pelo próprio navegador (sem camada extra), deixou de se pintar o fundo duas vezes, o ecrã do jogo deixa de ser transparente (o telemóvel não tem de o misturar com a página), a escuridão é calculada numa grelha mais leve (é um degradê, não se nota), o painel de cima só atualiza 20 vezes por segundo e só o que mudou, a chama do óleo anima sem obrigar a redesenhar a página, e o comando só é procurado se ligares um.'],
