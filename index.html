@@ -366,7 +366,7 @@ body:has(#over.on) #banner,body:has(#over.on) #bcard,body:has(#over.on) #pickfx,
 
 <div class="ov" id="story"><div class="box">
   <h2>A noite longa</h2>
-  <p class="sub" style="margin-top:-4px">15 partes, 6 atos, tudo seguido. Morrer guarda o ato a que chegaste.</p>
+  <p class="sub" style="margin-top:-4px">15 partes, 6 atos, tudo seguido.</p>
   <p class="sub" id="stInfo" style="font-size:13px;color:#c8b8ff;margin-top:-6px"></p>
   <div id="stl"></div>
   <button class="go alt" id="stco" style="margin-top:8px">Jogar a história com amigos</button>
@@ -2515,7 +2515,7 @@ $('restartp').onclick=()=>{const b=$('restartp');if(!b.dataset.sure){b.dataset.s
 $('chpick').onclick=()=>{renderChars();$('menu').classList.remove('on');$('chsel').classList.add('on')};
 $('chok').onclick=()=>{$('chsel').classList.remove('on');showMenu()};
 $("cont").onclick=()=>{S.endless=true;S.dawnT=0;S.queenAt=S.t+900;S.queenDone=false;S.warned=0;S.gold=0;$('over').classList.remove('on');['hud','inv','dash','flash'].forEach(i=>$(i).classList.add('on'));mode='play';last=performance.now();banner('Modo infinito','#b78cff')};
-$('play').onclick=start;$('again').onclick=()=>{if(S&&S.coop&&CO){showMenu();$('menu').classList.remove('on');$('coop').classList.add('on');renderCoop();return}if(S&&S.sto){const a=(PARTS[S.sto.p]||PARTS[0]).a;stPlay(a);return}if(S&&S.short)shortMode=true;if(S&&S.daily)dailyMode=S.daily[0]==='S'?weekDef():dailyDef();if(S&&S.mi)missionMode=S.mi;start();dailyMode=null;missionMode=null;shortMode=false};$('tomenu').onclick=()=>{S=null;showMenu()};
+$('play').onclick=start;$('again').onclick=()=>{if(S&&S.coop&&CO){showMenu();$('menu').classList.remove('on');$('coop').classList.add('on');renderCoop();return}if(S&&S.sto){stPlay(0);return}if(S&&S.short)shortMode=true;if(S&&S.daily)dailyMode=S.daily[0]==='S'?weekDef():dailyDef();if(S&&S.mi)missionMode=S.mi;start();dailyMode=null;missionMode=null;shortMode=false};$('tomenu').onclick=()=>{S=null;showMenu()};
 $('pbtn').onclick=()=>{if(mode==='play')setPause(true)};$('resume').onclick=()=>setPause(false);
 $('quit').onclick=()=>{const b=$('quit');if(!b.dataset.sure){b.dataset.sure='1';b.textContent='Tens a certeza? Toca outra vez';setTimeout(()=>{delete b.dataset.sure;b.textContent='Desistir'},3000);return}delete b.dataset.sure;b.textContent='Desistir';$('pause').classList.remove('on');gameOver()};
 $('tomenu2').onclick=()=>{if(S&&S.mi){$('quit').click();return}saveRun();$('pause').classList.remove('on');['hud','inv','dash','flash'].forEach(i=>$(i).classList.remove('on'));S=null;showMenu()};
@@ -2729,8 +2729,9 @@ $('missx').onclick=()=>{$('miss').classList.remove('on');showMenu()};
 function missCheck(){const m=S.mi;if(!m||S.miDone)return;if(m.fail&&m.fail()){S.miDone=1;S.miOk=false;mode='over';snd(200,0.6,'sawtooth',0.05,-100);endRun(false);return}if(m.surv?S.t>=m.lim:m.goal()){S.miDone=1;S.miOk=true;mode='over';snd(523,0.3,'triangle',0.06);setTimeout(()=>snd(784,0.5,'triangle',0.06),200);endRun(false)}else if(!m.surv&&S.t>=m.lim){S.miDone=1;S.miOk=false;mode='over';snd(200,0.6,'sawtooth',0.05,-100);endRun(false)}}
 
 /* ---------- novidades ---------- */
-const VER=350;
+const VER=351;
 const NEWS=[
+  [351,'Jogar começa sempre a história do início, sem escolher ato.'],
   [350,'A Dança das lanternas passa a acontecer sempre no fim de cada fase, também na primeira: acaba mesmo quando a fase muda. Durante a música os bichos (e chefes) desaparecem e voltam no fim, o teu boneco não ataca, e as missões da história ficam em pausa. Mexes-te só na linha de baixo: toca numa faixa e ele vai lá sozinho, ou arrasta para os lados (setas e A/D também servem).'],
   [348,'Corrigido: ao voltar a uma partida guardada, os objetivos da história (lamparinas, Tobias, fogueira…) e o terreno que muda desapareciam.'],
   [347,'Saiu o modo Lanterna ao ritmo. No seu lugar, a partir da fase II, chega a Dança das lanternas no jogo normal: sobem paredes à tua volta, o chão divide-se em 4 faixas e os ladrilhos descem ao ritmo da música, como no Piano Tiles. Vai para a faixa certa e fica na linha de baixo quando o ladrilho chega; os ladrilhos compridos são para aguentar. Cada acerto dispara um pulso de luz que fere os bichos encostados às paredes; falhar magoa um pouco. No fim há ouro, e baús se dançares bem. Três músicas novas: Lanterna Acesa, Dança dos Vaga-lumes e Meia-Noite.'],
@@ -3462,13 +3463,13 @@ function renderStory(){const ca=store.get('campAct',0),l=$('stl');l.innerHTML=''
 function stSave(live){const st=S.sto,o=JSON.parse(JSON.stringify(st,(k,v)=>k==='ge'||k==='be'||k==='cur'||k==='raw'||k==='seen'?undefined:v));o.o.forEach((q,i)=>{const g=st.o[i]&&st.o[i].ge;q.geI=g&&!g.dead?live.indexOf(g):-1});o.beI=st.be&&!st.be.dead?live.indexOf(st.be):-1;if(st.cur)o.q.unshift({w:'brites',t:'',p:st.p,skip:1});return o}
 function stLoad(o){const st=S.sto=o;st.cur=null;st.qd=1;st.q=(st.q||[]).filter(x=>!x.skip);for(const q of st.o){q.ge=q.geI>=0?S.en[q.geI]:null;delete q.geI}st.be=st.beI>=0?S.en[st.beI]:null;delete st.beI;S.sgT=st.k==='escort'&&st.found&&st.v?st.v:st.k==='defend'&&st.f?st.f:null;const c=PARTS[st.p];if(c)setTimeout(()=>{if(S&&S.sto===st)banner((st.p+1)+'/'+PARTS.length+' · '+c.n,'#ffd27a')},600)}
 function stPlay(act){campStart=act||0;start();campStart=null}
-$('play').onclick=()=>{if(store.get('campAct',0)>0){renderStory();$('menu').classList.remove('on');$('story').classList.add('on')}else stPlay(0)};
+$('play').onclick=()=>stPlay(0);
 $('playsurv').onclick=()=>{$('modes').classList.remove('on');start()};
 $('stx').onclick=()=>{$('story').classList.remove('on');showMenu()};
 $('stco').onclick=()=>{$('story').classList.remove('on');$('playco').onclick()};
 function stEnd(){const st=S.sto;if(!st)return;$('stSay').classList.remove('on');const c=PARTS[st.p]||PARTS[0];const fin=st.p>=PARTS.length-1&&st.done;
   $('overS').textContent=(st.lost?st.lost+' · ':'')+(fin?'História completa! ':'Chegaste à parte '+(st.p+1)+' de '+PARTS.length+': '+c.n)+' · tesouros: '+st.tr;
-  $('epi').textContent=fin?'O vale voltou a ver o sol. E a noite… voltará? Joga outra vez para descobrir todos os tesouros e páginas do diário.':'A tua aventura fica guardada: no menu, Jogar deixa-te continuar do '+ACTS[c.a].n.split(' · ')[0]+'.'}
+  $('epi').textContent=fin?'O vale voltou a ver o sol. E a noite… voltará? Joga outra vez para descobrir todos os tesouros e páginas do diário.':'Chegaste ao '+ACTS[c.a].n+'. Da próxima vez, mais longe!'}
 
 window.__lan={terAdd:(k,x,y,o)=>terAdd(k,x,y,o),crater:(x,y,r)=>crater(x,y,r),get TER(){return S&&S.ter},sky:(x,y,r,t)=>skyAt(x,y,r,t,hzD(0.1),'sky'),stPlay:i=>stPlay(i),stPart:i=>stPart(i),PARTS,get STO(){return S&&S.sto},spawn:(t,e,a,d)=>spawnEnemy(t,e,a,d),get RZ(){return S&&S.rz},rzGo:i=>{S.rzForce=i},dash(){wantDash=true},get OPT(){return OPT},get PASS(){return PASS},get EVO(){return EVO},get S(){return S},get P(){return P},update:dt=>update(dt),draw:()=>draw(),trees:(x,y,r,f)=>treesNear(x,y,r,f)};
 showMenu();requestAnimationFrame(frame);
