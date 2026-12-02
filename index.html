@@ -3171,7 +3171,7 @@ function g3Script(src){return new Promise((ok,no)=>{const s=document.createEleme
 async function g3Load(prog){if(G3)return G3;const base='3d/';const libs=['lib/three.min.js','lib/GLTFLoader.js','lib/SkeletonUtils.js','lib/BufferGeometryUtils.js'];let k=0;const tot=libs.length+6;
   for(const f of libs){if(!(f.includes('three.min')&&window.THREE))await g3Script(base+f);prog&&prog(++k/tot)}
   const L=new THREE.GLTFLoader(),get=u=>new Promise((ok,no)=>L.load(base+'a/'+u,ok,undefined,no)),gl={};
-  for(const f of ['hero','sk_minion','sk_warrior','sk_rogue','sk_mage','props']){gl[f]=await get(f+'.glb');prog&&prog(++k/tot)}
+  for(const f of ['hero','sk_minion','sk_warrior','sk_rogue','sk_mage','props']){gl[f]=await get(f+'.json');prog&&prog(++k/tot)}
   G3=g3Init(gl);return G3}
 function g3De(a){const n=a.count,k=a.itemSize,o=new Float32Array(n*k);for(let i=0;i<n;i++){o[i*k]=a.getX(i);if(k>1)o[i*k+1]=a.getY(i);if(k>2)o[i*k+2]=a.getZ(i);if(k>3)o[i*k+3]=a.getW(i)}return new THREE.BufferAttribute(o,k)}
 function g3Lin(m){if(m.color)m.color.convertSRGBToLinear();return m}
