@@ -2693,13 +2693,14 @@ function saveRun(){if(!S||S.mi||S.coop||mode==='over'||mode==='menu'||S.winAt)re
   const w={};for(const k in S.w){const o={};for(const q in S.w[k]){const v=S.w[k][q];if(typeof v!=='object')o[q]=r2(v)}w[k]=o}
   const pp={};for(const k in P){const v=P[k];if(typeof v!=='object')pp[k]=r2(v)}
   const snap={v:1,at:Date.now(),P:pp,S:prim,w,p:S.p,relics:S.relics.map(r=>r.id),forms:S.forms||[],cm:S.cm||[],syn:S.syn,wMul:S.wMul,dmgBy:S.dmgBy,killsBy:S.killsBy,sBy:S.sBy||null,en,boss:live.indexOf(S.boss),queen:live.indexOf(S.queen),
-    gems:S.gems.filter(g=>!g.got).slice(0,300).map(g=>({x:r2(g.x),y:r2(g.y),v:g.v,kind:g.kind}))};
+    gems:S.gems.filter(g=>!g.got).slice(0,300).map(g=>({x:r2(g.x),y:r2(g.y),v:g.v,kind:g.kind})),sto:S.sto?stSave(live):null,ter:S.ter&&S.ter.ev.length?S.ter.ev.filter(e=>S.t<e.end).map(e=>({k:e.k,x:e.x,y:e.y,a:e.a,L:e.L,r:e.r,sd:e.sd,t0:e.t0,end:e.end,life:e.life,fx0:e.fx0,fy0:e.fy0,id:e.id})):null};
   localStorage.setItem('lanterna.run',JSON.stringify(snap))}catch(e){}}
 function clearRun(){try{localStorage.removeItem('lanterna.run')}catch(e){}}
 function loadRun(){try{return JSON.parse(localStorage.getItem('lanterna.run'))}catch(e){return null}}
 function resumeRun(){const snap=loadRun();if(!snap)return;initAudio();if(AC&&AC.state==='suspended')AC.resume();
   newGame();Object.assign(P,snap.P);for(const k in snap.S)S[k]=snap.S[k];S.w=snap.w;S.p=snap.p||{};S.relics=(snap.relics||[]).map(id=>id==='sun'?SUNR:RELICS.find(r=>r.id===id)).filter(Boolean);
   S.forms=snap.forms||(S.char&&S.char!=='lumi'?[S.char]:[]);S.cm=snap.cm||[];S.dmgBy=snap.dmgBy||{};S.syn=snap.syn||{};S.wMul=snap.wMul||{};S.killsBy=snap.killsBy||{};if(snap.sBy)S.sBy=snap.sBy;S.en=snap.en||[];S.gems=snap.gems||[];S.boss=snap.boss>=0?S.en[snap.boss]:null;S.queen=snap.queen>=0?S.en[snap.queen]:null;
+  if(snap.sto)stLoad(snap.sto);if(snap.ter){S.ter={ev:[],id:0};for(const e of snap.ter){const ev=Object.assign({},e,{hitD:1,boomD:1});terBuild(ev);S.ter.ev.push(ev);S.ter.id=Math.max(S.ter.id,ev.id||0)}}
   S.titans=S.en.filter(e=>e.titan&&e.taf);S.camX=P.x;S.camY=P.y;S.pending=Math.max(0,S.pending|0);chunkC.clear();darkC=null;renderInv();
   ['menu','over','lvlup','daily','achs','shop','opts','relic','arc'].forEach(i=>$(i).classList.remove('on'));['hud','inv','dash','flash'].forEach(i=>$(i).classList.add('on'));hud();setPause(true)}
 setInterval(()=>{if(mode==='play')saveRun()},10000);
@@ -2728,8 +2729,9 @@ $('missx').onclick=()=>{$('miss').classList.remove('on');showMenu()};
 function missCheck(){const m=S.mi;if(!m||S.miDone)return;if(m.fail&&m.fail()){S.miDone=1;S.miOk=false;mode='over';snd(200,0.6,'sawtooth',0.05,-100);endRun(false);return}if(m.surv?S.t>=m.lim:m.goal()){S.miDone=1;S.miOk=true;mode='over';snd(523,0.3,'triangle',0.06);setTimeout(()=>snd(784,0.5,'triangle',0.06),200);endRun(false)}else if(!m.surv&&S.t>=m.lim){S.miDone=1;S.miOk=false;mode='over';snd(200,0.6,'sawtooth',0.05,-100);endRun(false)}}
 
 /* ---------- novidades ---------- */
-const VER=347;
+const VER=348;
 const NEWS=[
+  [348,'Corrigido: ao voltar a uma partida guardada, os objetivos da história (lamparinas, Tobias, fogueira…) e o terreno que muda desapareciam.'],
   [347,'Saiu o modo Lanterna ao ritmo. No seu lugar, a partir da fase II, chega a Dança das lanternas no jogo normal: sobem paredes à tua volta, o chão divide-se em 4 faixas e os ladrilhos descem ao ritmo da música, como no Piano Tiles. Vai para a faixa certa e fica na linha de baixo quando o ladrilho chega; os ladrilhos compridos são para aguentar. Cada acerto dispara um pulso de luz que fere os bichos encostados às paredes; falhar magoa um pouco. No fim há ouro, e baús se dançares bem. Três músicas novas: Lanterna Acesa, Dança dos Vaga-lumes e Meia-Noite.'],
   [346,'Jogar com amigos já não tem escolhas: a partida começa sempre do zero, no início da história, como um jogo normal.'],
   [345,'O mapa agora muda durante a partida a partir da fase III, e vais ter de o atravessar: os bichos atiram mísseis que abrem crateras, os grandalhões rasgam fendas no chão, os feiticeiros erguem muros de espinhos, os chefes fazem desabar um anel de pedras à tua volta (procura a saída!) e os lodos cospem poças de piche que te deixam lento. Fendas e crateras saltam-se com a esquiva. Tudo desaparece passado algum tempo.'],
@@ -3445,6 +3447,8 @@ function stUI(px,py,cx,cy){const st=S.sto;if(!st)return;
 /* menu: atos (pontos de partida) */
 function renderStory(){const ca=store.get('campAct',0),l=$('stl');l.innerHTML='';ACTS.forEach((A,i)=>{if(i>ca)return;const b=document.createElement('button');b.className='choice';const ic=document.createElement('span');ic.className='ic mi';ic.textContent=['I','II','III','IV','V','VI'][i];const d=document.createElement('div');const nb=document.createElement('b');nb.textContent=i?'Continuar: '+A.n:'Começar do início';const sm=document.createElement('small');const ps=PARTS.filter(p=>p.a===i);sm.textContent=(i?'Começas com nível '+(A.lv+1)+' e '+i+' relíquia'+(i>1?'s':'')+'. ':'')+'Partes '+(A.p+1)+'–'+(A.p+ps.length)+': '+ps.map(p=>p.n).join(', ')+'.';d.append(nb,sm);b.append(ic,d);b.onclick=()=>{$('story').classList.remove('on');stPlay(i)};l.insertBefore(b,l.firstChild)});
   {const pg=store.get('campPages',0),cd=store.get('campDone',0);$('stInfo').textContent=(cd?'História terminada '+cd+'× · ':'')+'Páginas do diário: '+pg+'/'+DIARY.length}}
+function stSave(live){const st=S.sto,o=JSON.parse(JSON.stringify(st,(k,v)=>k==='ge'||k==='be'||k==='cur'||k==='raw'||k==='seen'?undefined:v));o.o.forEach((q,i)=>{const g=st.o[i]&&st.o[i].ge;q.geI=g&&!g.dead?live.indexOf(g):-1});o.beI=st.be&&!st.be.dead?live.indexOf(st.be):-1;if(st.cur)o.q.unshift({w:'brites',t:'',p:st.p,skip:1});return o}
+function stLoad(o){const st=S.sto=o;st.cur=null;st.qd=1;st.q=(st.q||[]).filter(x=>!x.skip);for(const q of st.o){q.ge=q.geI>=0?S.en[q.geI]:null;delete q.geI}st.be=st.beI>=0?S.en[st.beI]:null;delete st.beI;S.sgT=st.k==='escort'&&st.found&&st.v?st.v:st.k==='defend'&&st.f?st.f:null;const c=PARTS[st.p];if(c)setTimeout(()=>{if(S&&S.sto===st)banner((st.p+1)+'/'+PARTS.length+' · '+c.n,'#ffd27a')},600)}
 function stPlay(act){campStart=act||0;start();campStart=null}
 $('play').onclick=()=>{if(store.get('campAct',0)>0){renderStory();$('menu').classList.remove('on');$('story').classList.add('on')}else stPlay(0)};
 $('playsurv').onclick=()=>{$('modes').classList.remove('on');start()};
