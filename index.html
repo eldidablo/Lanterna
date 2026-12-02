@@ -1075,7 +1075,7 @@ function apply(c){if(c.star){S.starN=(S.starN||0)+1;P.dmgMul*=1.05;P.maxHp+=6;P.
   if(c.t==='w'){if(S.w[c.k])S.w[c.k].lv++;else S.w[c.k]={lv:1,t:0}}
   else if(c.t==='p'){S.p[c.k]=(S.p[c.k]||0)+1;PASS[c.k].ap(P);if(S.p[c.k]===10){if(PLEG[c.k])PLEG[c.k][1](P);else for(let i=0;i<3;i++)PASS[c.k].ap(P);S.flashW=0.4;banner(PASS[c.k].n+' lendário!','#ffd27a')}P.speed=Math.min(P.speed,420)}
   if(c.t==='w'&&S.w[c.k]&&S.w[c.k].lv===10){S.flashW=0.4;banner(WEAP[c.k].n+' lendária!','#ffd27a')}
-  else{P.hp=Math.min(P.maxHp,P.hp+40)}
+  else if(c.t==='heal'&&!c.star){P.hp=Math.min(P.maxHp,P.hp+40)}
   checkSyn();renderInv()}
 function showLevel(){
   if(S.autoNow){const c=quickPick();S.pending--;if(c)pickFx(c,pickName(c),pickSub(c),0);return}
@@ -1252,7 +1252,11 @@ function startEv(id){
     else if(id==='pack'){S.ev={id,t:6};const tp=['ghoul','skel','spider','wisp','frog'][Math.random()*5|0],mk=['armor','swift','regen','boom','leech'][Math.random()*5|0],a=Math.random()*TAU;S._nm=1;for(let i=0;i<5;i++){const e=spawnEnemy(tp,true,a+(i-2)*0.15);e.mut=[mk];MUT[mk].ap(e);e.mhp=e.hp}S._nm=0;banner('Matilha '+MUT[mk].n.toLowerCase()+'!','#e0455a');snd(200,0.6,'sawtooth',0.06,-100)}
     else if(id==='mutant'){S.ev={id,t:20};banner('Noite mutante! Todos os bichos mudam','#7fe07f');snd(90,1,'sawtooth',0.06,60)}
     else if(id==='eclipse'){S.ev={id,t:20};banner('Eclipse! Escuridão total, ouro a dobrar','#b78cff');snd(70,1.2,'sawtooth',0.06,-20)}}
-function update(dt){
+function update(dt){const h0=P?P.hp:0;update0(dt);if(P&&S&&!P.ghost)healCap(h0,dt)}
+function healCap(h0,dt){if(P.noCap){P.noCap=0;return}if(!(h0>0))return;const pc=0.025-0.013*clamp((S.t-300)/1200,0,1),cap=(1.5+P.maxHp*pc)*dt,d=P.hp-h0;
+ if(d>0){const tot=d+(P.hpPool||0),al=Math.min(tot,cap);P.hp=Math.min(P.maxHp,h0+al);P.hpPool=Math.min(P.maxHp*0.25,tot-al)}else if(P.hpPool>0&&P.hp<P.maxHp){const al=Math.min(P.hpPool,cap);P.hp=Math.min(P.maxHp,P.hp+al);P.hpPool-=al}
+ if(P.hpPool>0)P.hpPool*=Math.pow(0.85,dt);if(P.hp>=P.maxHp)P.hpPool=0}
+function update0(dt){
   if(!S.dying&&cv.style.filter)cv.style.filter='';
   if(S.dying){S.dying-=dt;S.light=Math.max(0,(S.light||0)-dt*0.9);cv.style.filter='grayscale('+clamp(1-S.dying/1.6,0,1).toFixed(2)+')';for(const f of S.fx){f.t-=dt;f.x+=f.vx*dt;f.y+=f.vy*dt}S.fx=S.fx.filter(f=>f.t>0);if(S.dying<=0){S.dying=0;gameOver()}return}
   S.t+=dt;S.hitSnd-=dt;S.gemSnd-=dt;S.shake=Math.max(0,S.shake-dt);
@@ -1416,7 +1420,7 @@ function update(dt){
   for(const k of S.shock){const pr=k.r;k.r+=350*dt;const d=Math.hypot(P.x-k.x,P.y-k.y);if(!k.hit&&!(P.inv>0)&&d>=pr-P.r&&d<=k.r+P.r){k.hit=true;P.hp-=k.dmg*P.arm;if(k.frost)P.frzP=S.t+2.2;S.hurtBy.shock=(S.hurtBy.shock||0)+k.dmg*P.arm;S.lastHit='shock';P.hurt=0.3;S.hitOnce=true;snd(120,0.2,'square',0.05,-60)}}S.shock=S.shock.filter(k=>k.r<k.max);
   for(const q of S.ep){q.t-=dt;q.x+=q.vx*dt;q.y+=q.vy*dt;if((q.x-P.x)**2+(q.y-P.y)**2<(q.r+P.r)**2){q.t=0;if(P.binv>0||P.inv>0)continue;P.binv=0.3;S.hitOnce=true;const qd=(q.hz?q.dmg:q.dmg*(S.ph>=2?1.35:1)+(S.ph>=2&&!S.mi?hzD(0.04):0))*P.arm*(P.projArm||1);P.hp-=qd;if(q.snow)P.frzP=S.t+1.5;S.hurtBy.proj=(S.hurtBy.proj||0)+qd;S.lastHit='proj';P.hurt=0.25;S.shake=Math.max(S.shake,0.12);snd(160,0.1,'square',0.04,-80)}}
   S.ep=S.ep.filter(q=>q.t>0);
-  if(P.hp<=0&&P.rev>0){P.rev--;P.hp=P.maxHp*0.6;P.hurt=0;for(const e of S.en)if(!ENEMY[e.type].big&&Math.hypot(e.x-P.x,e.y-P.y)<400)kill(e);S.ep=[];S.shake=0.4;banner('Segunda chama!','#ffd27a');snd(300,0.8,'triangle',0.07,900)}
+  if(P.hp<=0&&P.rev>0){P.rev--;P.hp=P.maxHp*0.6;P.noCap=1;P.hurt=0;for(const e of S.en)if(!ENEMY[e.type].big&&Math.hypot(e.x-P.x,e.y-P.y)<400)kill(e);S.ep=[];S.shake=0.4;banner('Segunda chama!','#ffd27a');snd(300,0.8,'triangle',0.07,900)}
   if(P.hp<=0&&S.coop&&!P.ghost&&S.al&&S.al.some(a=>!a.g)){P.ghost=1;P.hp=1;P.inv=1;S.ep=[];P.revT=0;S.coDeaths=(S.coDeaths||0)+1;S.revNeed=Math.min(20,3+3*(S.coDeaths-1));banner('Caíste! Fica '+Math.round(S.revNeed)+' s perto de um amigo para voltar','#b78cff')}
   if(P.hp<=0){S.dying=1.6;P.hp=0;joy=null;snd(160,1.2,'sawtooth',0.05,-120);noise(1,0.06,600);return}
   if(S.coop)coTick(dt);
@@ -2268,7 +2272,7 @@ function coTick(dt,busy){if(!S.coop||!CO)return;busy=busy||mode!=='play';const m
   S.dpsT=(S.dpsT||0)+dt;if(S.dpsT>=1){const tot=Object.entries(S.dmgBy).reduce((s,[k,v])=>k==='ally'?s:s+v,0);S.myDps=Math.max(20,(tot-(S.dmgTot||0)));S.dmgTot=tot;S.dpsT=0}
   for(const a of S.al){if(a.g)continue;if(allyWeap(a,dt))continue;a.at-=dt;if(a.at<=0){a.at=0.3;const tg=nearest(a.x,a.y,340);if(tg){const cs=curSrc;curSrc='ally';hit(tg,(S.myDps||20)*0.3/P.dmgMul,0,0,'#9fdcff');curSrc=cs;S.zap.push({pts:[[a.x,a.y-10],[tg.x,tg.y]],t:0.12})}}}
   // fantasma
-  if(P.ghost){P.inv=1;P.hp=1;let near=false;for(const a of S.al)if(!a.g&&Math.hypot(a.x-P.x,a.y-P.y)<70)near=true;P.revT=near?(P.revT||0)+dt:Math.max(0,(P.revT||0)-dt);if(P.revT>=(S.revNeed||3)){{let bn=null,bd=80;for(const a of S.al){if(a.g)continue;const d=Math.hypot(a.x-P.x,a.y-P.y);if(d<bd){bd=d;bn=a}}if(bn&&CO)try{CO.r.send({rvd:1},bn.peer)}catch(e){}}P.ghost=0;P.revT=0;P.hp=P.maxHp*0.5;P.inv=1.5;banner('Voltaste!','#ffd27a');snd(520,0.4,'triangle',0.06,600)}
+  if(P.ghost){P.inv=1;P.hp=1;let near=false;for(const a of S.al)if(!a.g&&Math.hypot(a.x-P.x,a.y-P.y)<70)near=true;P.revT=near?(P.revT||0)+dt:Math.max(0,(P.revT||0)-dt);if(P.revT>=(S.revNeed||3)){{let bn=null,bd=80;for(const a of S.al){if(a.g)continue;const d=Math.hypot(a.x-P.x,a.y-P.y);if(d<bd){bd=d;bn=a}}if(bn&&CO)try{CO.r.send({rvd:1},bn.peer)}catch(e){}}P.ghost=0;P.revT=0;P.hp=P.maxHp*0.5;P.noCap=1;P.inv=1.5;banner('Voltaste!','#ffd27a');snd(520,0.4,'triangle',0.06,600)}
     if(!S.al.some(a=>!a.g)){P.ghost=0;P.hp=0;P.inv=0;S.dying=1.6}}}
 
 /* ---------- visual por nível das armas: suave → caótico ---------- */
@@ -2616,8 +2620,9 @@ $('missx').onclick=()=>{$('miss').classList.remove('on');showMenu()};
 function missCheck(){const m=S.mi;if(!m||S.miDone)return;if(m.fail&&m.fail()){S.miDone=1;S.miOk=false;mode='over';snd(200,0.6,'sawtooth',0.05,-100);endRun(false);return}if(m.surv?S.t>=m.lim:m.goal()){S.miDone=1;S.miOk=true;mode='over';snd(523,0.3,'triangle',0.06);setTimeout(()=>snd(784,0.5,'triangle',0.06),200);endRun(false)}else if(!m.surv&&S.t>=m.lim){S.miDone=1;S.miOk=false;mode='over';snd(200,0.6,'sawtooth',0.05,-100);endRun(false)}}
 
 /* ---------- novidades ---------- */
-const VER=332;
+const VER=333;
 const NEWS=[
+  [333,'Menos vida infinita: a cura tem agora um limite por segundo (2,5% da vida máxima no início, a descer até 1,2% aos 25 min) — o que passa do limite fica guardado e vai entrando aos poucos, mas perde-se se não for preciso. Corrigido um erro antigo: cada carta escolhida ao subir de nível curava 40 de vida (agora só o Chá quente cura).'],
   [332,'Mais habilidade, menos piloto automático: os atiradores apontam para onde vais estar (andar a direito já não chega, muda de direção); metade dos bichos nasce à tua frente; ao fim de 7 s sempre na mesma direção cai-te uma emboscada pela frente; ficar parado mais de 6 s faz os bichos atirarem-te coisas cada vez mais depressa. Nova Esquiva perfeita: esquiva mesmo em cima de um tiro, bicho ou impacto e ganhas câmara lenta, +35% de dano durante 4 s e a esquiva recarrega quase toda. Conquista nova: 15 esquivas perfeitas numa partida.'],
   [331,'Bateria: o jogo nunca passa de 60 imagens por segundo (em ecrãs de 120 Hz gastava o dobro), em pausa e nos menus desenha muito menos vezes, e o som desliga-se sozinho quando não está a tocar nada ou quando sais da app. Nova opção Poupar bateria (30 imagens por segundo, resolução normal, sem sombras de papel — cerca de 10 vezes menos trabalho por segundo); liga-se sozinha com bateria abaixo de 20% em telemóveis que o deixem saber.'],
   [330,'O que caía do céu agora é atirado pelos bichos: vês a bola vermelha sair de um bicho em arco até ao círculo de aviso. Bichos mais duros a meio do jogo: a dificuldade adaptativa passa a contar também os bichos que morrem de um só golpe (antes ignorava-os e por isso tudo morria instantaneamente), sobe mais depressa, e cada chefe derrotado deixa os bichos 35% mais fortes.'],
