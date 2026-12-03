@@ -1447,7 +1447,7 @@ function update0(dt){if(P)statCaps();
   if(S.biome==='tundra'){S.guT=(S.guT==null?12:S.guT)-dt;if(S.guT<=0&&!S.gust){S.guT=rnd(16,24);const a=Math.random()<0.5?0:Math.PI;S.gust={t:3,vx:Math.cos(a)*95,vy:rnd(-20,20)};banner(a?'Rajada de neve ←':'Rajada de neve →','#e8f4ff');noise(1.2,0.05,400)}if(S.gust){S.gust.t-=dt;if(!(P.dashT>0)){P.x+=S.gust.vx*dt;P.y+=S.gust.vy*dt}if(S.gust.t<=0)S.gust=null}}
   if(S.biome==='swamp'&&S.t>45&&!S.only){S.eelT=(S.eelT==null?8:S.eelT)-dt;if(S.eelT<=0){S.eelT=rnd(5,9);let pl=null;treesNear(P.x,P.y,380,t=>{if(t.kind==='pool'&&!pl&&Math.hypot(t.x-P.x,t.y-P.y)>120)pl=t});if(pl)for(let i=0;i<2+(S.t/240|0);i++){const e=spawnEnemy('eel',false,0,0);e.x=pl.x+rnd(-20,20);e.y=pl.y+rnd(-15,15);for(let k=0;k<5;k++)S.fx.push({x:e.x,y:e.y,vx:rnd(-60,60),vy:rnd(-90,-20),t:0.4,c:'#9fdcff',s:3})}}}
   S.lampT-=dt;if(S.lampT<=0){S.lampT=rnd(7,12);if((S.t>180&&Math.random()<0.12&&!S.mi)||(S.mimicRate&&Math.random()<S.mimicRate))spawnMimic();else if(!coClient()&&S.en.filter(e=>e.type==='lamp').length<5)woAdd(spawnLamp(),'l')}
-  if(S.flashW>0)S.flashW-=dt;
+  if(S.flashW>0)S.flashW-=dt;if(S.revFx){S.revFx.t+=dt;if(S.revFx.t>2.4)S.revFx=null}
   if(S.t>=S.nextRing){S.nextRing+=60;if(S.t<S.nextBoss-5){if(S.ph>=6){const n=6;S._nm=1;for(let i=0;i<n;i++){const e=spawnEnemy(['ghoul','golem','skel'][i%3],false,i*TAU/n,Math.min(DW,DH)/2+160);e.mut=['giant'];MUT.giant.ap(e);e.mhp=e.hp}S._nm=0;banner('Gigantes à tua volta!')}else{const pq=S.mi?0:phaseOf(phT()),n=pq===2?8:pq===3?12:28,tp=S.t>200?'bat':'slime';for(let i=0;i<n;i++)spawnEnemy(tp,false,i*TAU/n,Math.min(DW,DH)/2+120);banner('Estão a cercar-te!')}}}
   if(!S.mi&&S.t>=(S.short?120:300)&&!S.queen){S.colT=(S.colT==null?20:S.colT)-dt;if(S.colT<=0){S.colT=S.short?45:Math.max(30,90-S.t/15);spawnColossus()}}
   if((!S.queenDone||S.endless)&&!S.queen&&S.t>=(S.queenAt||900)-30&&!S.warned){S.warned=1;banner('Algo enorme aproxima-se...','#b78cff')}
@@ -1551,7 +1551,7 @@ function update0(dt){if(P)statCaps();
   for(const k of S.shock){const pr=k.r;k.r+=350*dt;const d=Math.hypot(P.x-k.x,P.y-k.y);if(!k.hit&&!(P.inv>0)&&d>=pr-P.r&&d<=k.r+P.r){k.hit=true;P.hp-=k.dmg*P.arm;if(k.frost)P.frzP=S.t+2.2;S.hurtBy.shock=(S.hurtBy.shock||0)+k.dmg*P.arm;S.lastHit='shock';P.hurt=0.3;S.hitOnce=true;snd(120,0.2,'square',0.05,-60)}}S.shock=S.shock.filter(k=>k.r<k.max);
   for(const q of S.ep){q.t-=dt;if(q.mv)epMove(q,dt);else{q.x+=q.vx*dt;q.y+=q.vy*dt}if((q.x-P.x)**2+(q.y-P.y)**2<(q.r+P.r)**2){q.t=0;if(P.binv>0||P.inv>0)continue;P.binv=0.3;S.hitOnce=true;const qd=(q.hz?q.dmg:q.dmg*(S.ph>=2?1.35:1)+(S.ph>=2&&!S.mi?hzD(0.04):0))*P.arm*(P.projArm||1);P.hp-=qd;if(q.snow)P.frzP=S.t+1.5;S.hurtBy.proj=(S.hurtBy.proj||0)+qd;S.lastHit='proj';P.hurt=0.25;S.shake=Math.max(S.shake,0.12);snd(160,0.1,'square',0.04,-80)}}
   S.ep=S.ep.filter(q=>q.t>0);
-  if(P.hp<=0&&P.rev>0){P.rev--;P.hp=P.maxHp*0.6;P.noCap=1;P.hurt=0;for(const e of S.en)if(!ENEMY[e.type].big&&Math.hypot(e.x-P.x,e.y-P.y)<400)kill(e);S.ep=[];S.shake=0.4;banner('Segunda chama!','#ffd27a');snd(300,0.8,'triangle',0.07,900)}
+  if(P.hp<=0&&P.rev>0){P.rev--;P.hp=P.maxHp*0.6;P.noCap=1;P.hurt=0;for(const e of S.en)if(!ENEMY[e.type].big&&Math.hypot(e.x-P.x,e.y-P.y)<400)kill(e);S.ep=[];revStart()}
   if(P.hp<=0&&S.coop&&!P.ghost&&S.al&&S.al.some(a=>!a.g)){P.ghost=1;P.hp=1;P.inv=1;S.ep=[];P.revT=0;S.coDeaths=(S.coDeaths||0)+1;S.revNeed=Math.min(20,3+3*(S.coDeaths-1));banner('Caíste! Fica '+Math.round(S.revNeed)+' s perto de um amigo para voltar','#b78cff')}
   if(P.hp<=0){S.dying=1.6;P.hp=0;joy=null;snd(160,1.2,'sawtooth',0.05,-120);noise(1,0.06,600);return}
   if(S.coop)coTick(dt);
@@ -1922,6 +1922,7 @@ function draw(){GLN=0;GLA=S&&mode!=='menu'?0.55+0.45*clamp(VCAP()/1.3,0,1):1;
   // números
   ctx.textAlign='center';ctx.font='700 14px "Pixelify Sans",sans-serif';
   for(const t of S.txt){const dm=t.n!=null,age=t.t0?t.t0-t.t:1,pop=age<0.12?1+(t.b?0.7:0.35)*(1-age/0.12):1,X=t.x-cx,Y=t.y-cy;ctx.globalAlpha=clamp(t.t*2.5,0,1)*(dm&&!t.b?0.8:1);ctx.font=t.b?'700 19px "Pixelify Sans",sans-serif':dm?'700 12px "Pixelify Sans",sans-serif':'700 14px "Pixelify Sans",sans-serif';if(pop!==1){ctx.save();ctx.translate(X,Y);ctx.scale(pop,pop);ctx.fillStyle='rgba(8,6,20,.9)';ctx.fillText(t.v,1.5,1.5);ctx.fillStyle=t.c;ctx.fillText(t.v,0,0);ctx.restore()}else{ctx.fillStyle='rgba(8,6,20,.9)';ctx.fillText(t.v,X+1.5,Y+1.5);ctx.fillStyle=t.c;ctx.fillText(t.v,X,Y)}}ctx.globalAlpha=1;
+  if(S.revFx)revDraw(cx,cy);
   if(S.sto&&!(S.rz&&S.rz.ph!=='down'))stUI(px,py,cx,cy);
   if(!S.rz)petUI(px,py,cx,cy);
   if(S.rz)rzUI();
@@ -2069,9 +2070,19 @@ function drawPlayer(){HCH=P.chV||(S&&S.char)||'lumi';
   heroBody(ctx,P.cloak||'#34808c',f,P.walk,P.oil>0?(P.oil<20&&Math.sin(S.t*25)<0?0.3:clamp(P.oil/60,0.3,1)):0,S.t);
   ctx.restore();
   // vida
-  {const fr=clamp(P.hp/P.maxHp,0,1);P.hpG=P.hpG==null?fr:Math.max(fr,P.hpG-(1/60)*0.6);if(P.hpG>fr+0.001&&P.hurt<=0)P.hpG=Math.max(fr,P.hpG-(1/60)*0.4);if(!P.ghost&&HPQ.length<12)HPQ.push([x,y,fr,P.hpG])}}
+  {const fr=clamp(P.hp/P.maxHp,0,1);P.hpG=P.hpG==null?fr:Math.max(fr,P.hpG-(1/60)*0.6);if(P.hpG>fr+0.001&&P.hurt<=0)P.hpG=Math.max(fr,P.hpG-(1/60)*0.4);if(!P.ghost&&HPQ.length<12)HPQ.push([x,y,fr,P.hpG,P.rev||0])}}
+function revStart(){S.revFx={t:0};P.inv=Math.max(P.inv||0,2.5);S.slow=Math.max(S.slow||0,1.3);S.flashW=1;S.shake=0.6;S.rings.push({x:P.x,y:P.y,R:Math.max(DW,DH)*0.8,t:0.8,bell:true},{x:P.x,y:P.y,R:230,t:0.5,boom:true});
+ const C=['#ffd27a','#ff9a3d','#fff1a8','#ff6a3d'];for(let i=0;i<70;i++){const a=Math.random()*TAU,v=rnd(80,430);S.fx.push({x:P.x,y:P.y-10,vx:Math.cos(a)*v,vy:Math.sin(a)*v-140,t:rnd(0.6,1.3),c:C[i%4],s:rnd(2,5)})}
+ const el=$('stTitle');if(el){el.innerHTML='';const s1=document.createElement('small');s1.textContent='Renasceste';const b=document.createElement('b');b.textContent='Segunda chama';el.append(s1,b);el.classList.remove('on');void el.offsetWidth;el.classList.add('on');clearTimeout(revStart.tt);revStart.tt=setTimeout(()=>el.classList.remove('on'),3800)}
+ vib([80,60,160]);snd(300,0.8,'triangle',0.07,900);setTimeout(()=>snd(450,0.7,'triangle',0.06,900),140);setTimeout(()=>snd(600,0.9,'sine',0.06,600),300);noise(0.6,0.05,1800)}
+function revDraw(cx,cy){const R=S.revFx;if(!R)return;const t=R.t,x=P.x-cx,y=P.y-cy-14;ctx.save();ctx.globalCompositeOperation='lighter';
+ if(t<0.9){const a=1-t/0.9,w=46*(0.5+a*0.5),g=ctx.createLinearGradient(0,0,0,y);g.addColorStop(0,'rgba(255,241,168,0)');g.addColorStop(1,'rgba(255,220,140,'+(0.55*a)+')');ctx.fillStyle=g;ctx.fillRect(x-w/2,0,w,y+10)}
+ const grow=clamp(t/0.35,0,1),fade=t<1.6?1:clamp(1-(t-1.6)/0.8,0,1),sp=80*grow*(1+0.08*Math.sin(t*9)),fl=Math.sin(t*7)*0.18;
+ for(const f of [-1,1]){ctx.save();ctx.translate(x,y);ctx.scale(f,1);ctx.rotate(-fl);for(let L=0;L<3;L++){const k=1-L*0.22;ctx.globalAlpha=fade*(0.55-L*0.12);ctx.fillStyle=L===0?'#ff9a3d':L===1?'#ffd27a':'#fff6d8';ctx.beginPath();ctx.moveTo(4,0);ctx.quadraticCurveTo(sp*0.5*k,-sp*0.95*k,sp*1.15*k,-sp*0.55*k);for(let i=0;i<4;i++){const u=i/3;ctx.quadraticCurveTo(sp*(1.05-u*0.25)*k,-sp*(0.3-u*0.12)*k,sp*(0.95-u*0.3)*k,sp*(-0.18+u*0.18)*k)}ctx.quadraticCurveTo(sp*0.35*k,sp*0.25*k,4,6);ctx.fill()}ctx.restore()}
+ ctx.globalAlpha=fade*0.8;ctx.strokeStyle='#ffd27a';ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y+14,20+t*60,0,TAU);ctx.stroke();ctx.globalAlpha=fade*0.5*(1-clamp(t/1.2,0,1));const rg=ctx.createRadialGradient(x,y,0,x,y,120);rg.addColorStop(0,'rgba(255,230,160,.9)');rg.addColorStop(1,'rgba(255,160,60,0)');ctx.fillStyle=rg;ctx.beginPath();ctx.arc(x,y,120,0,TAU);ctx.fill();
+ ctx.restore();ctx.globalAlpha=1}
 const HPQ=[];function plHp(cx,cy){if(!HPQ.length)return;ctx.save();ctx.translate(-cx,-cy);const rr=(x0,y0,w,h)=>{ctx.beginPath();ctx.roundRect?ctx.roundRect(x0,y0,w,h,h/2):ctx.rect(x0,y0,w,h);ctx.fill()};
- for(const [x,y,fr,hg] of HPQ){ctx.globalAlpha=1;ctx.fillStyle='rgba(255,246,224,.55)';rr(x-19,y+19,38,8);ctx.fillStyle='#0a0814';rr(x-18,y+20,36,6);if(hg>fr){ctx.fillStyle='#fff6e0';rr(x-17,y+21,34*hg,4)}ctx.fillStyle=fr<0.3?(Math.sin(S.t*10)>0?'#ff5a6e':'#ff8a8a'):'#8ff0b8';if(fr>0)rr(x-17,y+21,Math.max(4,34*fr),4)}
+ for(const [x,y,fr,hg,rv] of HPQ){if(rv>0){const fx=x+25,fy=y+24,fk=1+0.12*Math.sin(S.t*8);ctx.fillStyle='rgba(8,6,20,.85)';ctx.beginPath();ctx.arc(fx,fy,6.5,0,TAU);ctx.fill();ctx.fillStyle='#ff9a3d';ctx.beginPath();ctx.moveTo(fx,fy-7*fk);ctx.quadraticCurveTo(fx+5,fy,fx,fy+4);ctx.quadraticCurveTo(fx-5,fy,fx,fy-7*fk);ctx.fill();ctx.fillStyle='#fff1a8';ctx.beginPath();ctx.ellipse(fx,fy+1,1.6,2.6,0,0,TAU);ctx.fill();if(rv>1){ctx.fillStyle='#ffd27a';ctx.font='700 9px "Pixelify Sans",sans-serif';ctx.textAlign='left';ctx.fillText('×'+rv,fx+7,fy+4)}}ctx.globalAlpha=1;ctx.fillStyle='rgba(255,246,224,.55)';rr(x-19,y+19,38,8);ctx.fillStyle='#0a0814';rr(x-18,y+20,36,6);if(hg>fr){ctx.fillStyle='#fff6e0';rr(x-17,y+21,34*hg,4)}ctx.fillStyle=fr<0.3?(Math.sin(S.t*10)>0?'#ff5a6e':'#ff8a8a'):'#8ff0b8';if(fr>0)rr(x-17,y+21,Math.max(4,34*fr),4)}
  HPQ.length=0;ctx.restore()}
 
 /* ---------- HUD ---------- */
@@ -2893,8 +2904,9 @@ $('missx').onclick=()=>{$('miss').classList.remove('on');showMenu()};
 function missCheck(){const m=S.mi;if(!m||S.miDone)return;if(m.fail&&m.fail()){S.miDone=1;S.miOk=false;mode='over';snd(200,0.6,'sawtooth',0.05,-100);endRun(false);return}if(m.surv?S.t>=m.lim:m.goal()){S.miDone=1;S.miOk=true;mode='over';snd(523,0.3,'triangle',0.06);setTimeout(()=>snd(784,0.5,'triangle',0.06),200);endRun(false)}else if(!m.surv&&S.t>=m.lim){S.miDone=1;S.miOk=false;mode='over';snd(200,0.6,'sawtooth',0.05,-100);endRun(false)}}
 
 /* ---------- novidades ---------- */
-const VER=373;
+const VER=374;
 const NEWS=[
+[374,'Segunda chama: quando renasces há agora asas de fogo, um raio de luz, tempo lento e o título «Renasceste». Uma chamazinha ao lado da barra de vida mostra que ainda tens uma vida extra.'],
 [373,'Esquiva nova: risca rápido para um lado e de volta. Os objetivos da missão têm agora uma marca e uma barra de progresso por cima de tudo. As escolhas de cartas ficam por cima do texto da missão, o nome da habilidade cabe no botão e continuar a partida já não troca a habilidade do botão.'],
 [372,'Equilíbrio: o céu ataca com menos força no início da fase 3, mais experiência nas fases 2 e 3, a lanterna gasta menos óleo nos primeiros minutos, o dobro do ouro, Lanterna de ouro muito mais barata, armas fracas reforçadas (Vagalumes, Farol giratório, Raízes, Espelho, Sentinela…) e animais mais fortes à medida que sobes de nível.'],
 [371,'A lanterna volta a importar: o óleo cai menos dos bichos com o tempo e gasta-se mais nas fases altas. Cada vez que a lanterna se apaga na mesma partida há um Apagão pior: I bichos mais rápidos no escuro, II o frio tira-te vida, III nascem sombras à tua volta, IV os bichos mordem com mais força, V o Vulto vem buscar-te até reacenderes. O Clarão voltou a ser como antes.'],
