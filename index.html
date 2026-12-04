@@ -3016,8 +3016,9 @@ $('missx').onclick=()=>{$('miss').classList.remove('on');showMenu()};
 function missCheck(){const m=S.mi;if(!m||S.miDone)return;if(m.fail&&m.fail()){S.miDone=1;S.miOk=false;mode='over';snd(200,0.6,'sawtooth',0.05,-100);endRun(false);return}if(m.surv?S.t>=m.lim:m.goal()){S.miDone=1;S.miOk=true;mode='over';snd(523,0.3,'triangle',0.06);setTimeout(()=>snd(784,0.5,'triangle',0.06),200);endRun(false)}else if(!m.surv&&S.t>=m.lim){S.miDone=1;S.miOk=false;mode='over';snd(200,0.6,'sawtooth',0.05,-100);endRun(false)}}
 
 /* ---------- novidades ---------- */
-const VER=386;
+const VER=387;
 const NEWS=[
+[387,'Karts mais pequenos e à proporção da pista; a grelha de partida passou a ser em duas filas desencontradas, com mais espaço entre carros.'],
 [386,'Números mais legíveis (os algarismos usam agora uma letra redonda, o resto continua igual). Halo refeito: brilho quente, runas a rodar, raios de luz, ondas de calor e faúlhas, com mais camadas a cada nível e uma coroa de chamas na evolução. Explosões com clarão, bola de fogo, faíscas e fumo; sino com ondas sonoras e notas; relâmpagos em zigue-zague com ramos. Karts redesenhados com cores próprias, chamas de turbo, manchas de óleo iridescentes, faíscas, fumo e estrelinhas nos despistes. Corrigido o kart que ficava a rodar para sempre num obstáculo.'],
 [385,'Altares de sangue, vendedores, lanternas douradas, animais perdidos e desafios de karts já não aparecem a horas certas: surgem ao acaso. Podes ter dois seguidos ou esperar mais tempo, mas o mesmo tipo nunca aparece logo a seguir.'],
 [384,'Desafio de karts: de vez em quando aparece uma bandeira de xadrez. Fica 3 s junto dela e a pista cai do céu ali mesmo, troço a troço, com os karts a aterrar na grelha. 1.º 3 baús e um kart, 2.º 2 baús, 3.º 1 baú; nos 3 últimos lugares perdes 25% do ouro. Na Queda, as correntes de ar são agora tornados de vento com folhas. As falas da história passaram para baixo, sem caixa.'],
@@ -4383,7 +4384,7 @@ function krPos(T,s,d){const L=T.L;s=((s%L)+L)%L;let lo=0,hi=T.n-1;while(lo<hi){c
 function krStart(){const N=S.krN||0,co=!!(S.coop&&CO),seed=co?krHash(String(CO.run||CO.code||'x'))+N*7919:(Math.random()*1e9|0),R=krRng(seed),T=krTrack(R);
   const nAI=Math.min(24,8+4*N+(co?4:0)),kills=S.killsBy||{},seen=KR_TYPES.filter(t=>kills[t]).sort((a,b)=>kills[b]-kills[a]),rest=KR_TYPES.filter(t=>!kills[t]);for(let i=rest.length-1;i>0;i--){const j=R()*(i+1)|0;[rest[i],rest[j]]=[rest[j],rest[i]]}
   const types=seen.concat(rest).slice(0,nAI),tot=nAI+1,pSlot=Math.min(tot-1,Math.floor(tot*0.6)),diff=1+0.045*N+(co?0.04:0),ks=[];
-  for(let i=0;i<tot;i++){const row=Math.floor(i/3),col=i%3,k={s:-40-row*64,d:(col-1)*90,v:0,spin:0,slow:0,boost:0,hop:0,bumpT:0,fin:null};k.no=i+1;if(i===pSlot){k.pl=1;k.vmax=KR_V;k.item=null;k.sh=0}else{const t=types.pop()||'slime';k.type=t;k.tr=KR_TR[t]||'boost';k.vmax=KR_V*(0.9+R()*0.1)*diff;k.td=k.d;k.cd=2+R()*4;k.ph=R()*TAU}ks.push(k)}
+  for(let i=0;i<tot;i++){const row=Math.floor(i/2),col=i%2,k={s:-40-row*96-col*48,d:col?62:-62,v:0,spin:0,slow:0,boost:0,hop:0,bumpT:0,fin:null};k.no=i+1;if(i===pSlot){k.pl=1;k.vmax=KR_V;k.item=null;k.sh=0}else{const t=types.pop()||'slime';k.type=t;k.tr=KR_TR[t]||'boost';k.vmax=KR_V*(0.9+R()*0.1)*diff;k.td=k.d;k.cd=2+R()*4;k.ph=R()*TAU}ks.push(k)}
   const ob=[],nOb=Math.min(70,16+7*N+(co?6:0)),B=biome();for(let i=0;i<nOb;i++){const s=420+R()*(T.L-700),d=(R()*2-1)*(KR_W/2-24),r=R();ob.push({s,d,k:r<0.35?'tree':r<0.6?'rock':r<0.8?'pool':'hole',r:r<0.35?20:r<0.6?16:24})}
   for(let i=0;i<9;i++)ob.push({s:600+(i+R()*0.6)*(T.L-900)/9,d:(R()*2-1)*(KR_W/2-40),k:'pad',r:22});
   for(let i=0;i<5;i++){const s=800+(i+0.5)*(T.L-1200)/5;for(const d of [-90,0,90])ob.push({s,d,k:'box',r:15,rt:0})}
@@ -4461,7 +4462,7 @@ function krKartTick(dt){if(!(P.kartT>0))return;P.kartT-=dt;if(P.kartT<=0){P.kart
 function krKartBody(x,y,f){ctx.save();ctx.translate(x,y);ctx.scale(f,1);ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(0,9,24,6,0,0,TAU);ctx.fill();ctx.fillStyle='#e0455a';ctx.beginPath();ctx.roundRect?ctx.roundRect(-22,-4,44,12,5):ctx.rect(-22,-4,44,12);ctx.fill();ctx.fillStyle='#ffd27a';ctx.fillRect(12,-8,10,5);ctx.fillStyle='#2a2c3d';for(const wx of [-14,14]){ctx.beginPath();ctx.arc(wx,9,6,0,TAU);ctx.fill();ctx.fillStyle='#8a8ea8';ctx.beginPath();ctx.arc(wx,9,2.2,0,TAU);ctx.fill();ctx.fillStyle='#2a2c3d'}
   if(P.kartT<8&&Math.sin(S.t*12)>0){ctx.globalAlpha=0.5;ctx.fillStyle='#fff';ctx.fillRect(-22,-4,44,12)}ctx.restore();if(Math.random()<0.3&&S.fx.length<380&&Math.hypot(P.dx||0,P.dy||0)>0.1)S.fx.push({x:x-f*22,y:y+6,vx:-f*40+rnd(-20,20),vy:rnd(-30,-5),t:0.4,c:'#c8c0b0',s:3})}
 /* ---- corrida: gráficos ---- */
-const KRS=1.45;// tamanho visual dos karts
+const KRS=1.05;// tamanho visual dos karts
 function krRR(g,x,y,w,h,r){g.beginPath();if(g.roundRect)g.roundRect(x,y,w,h,r);else g.rect(x,y,w,h)}
 function krGfx(K){const B=biome(),mk=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);return c};
   const asph=mk(256,256,(g,w,h)=>{g.fillStyle='#34323f';g.fillRect(0,0,w,h);for(let i=0;i<5200;i++){const v=Math.random();g.fillStyle=v<0.5?'rgba(255,255,255,'+(0.02+Math.random()*0.05)+')':'rgba(0,0,0,'+(0.05+Math.random()*0.1)+')';const s=Math.random()<0.9?1:2;g.fillRect(Math.random()*w,Math.random()*h,s,s)}for(let i=0;i<14;i++){g.strokeStyle='rgba(0,0,0,.08)';g.lineWidth=1;g.beginPath();let x=Math.random()*w,y=Math.random()*h;g.moveTo(x,y);for(let j=0;j<4;j++){x+=rnd(-20,20);y+=rnd(-20,20);g.lineTo(x,y)}g.stroke()}});
