@@ -56,6 +56,7 @@ body.lefty #dash{right:auto;left:max(16px,env(safe-area-inset-left))}body.lefty 
 #bcard{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%) scale(.9);opacity:0;pointer-events:none;text-align:center;background:#120c1ccc;border:2px solid #e0455a;border-radius:16px;padding:12px 18px;max-width:86vw;transition:.35s}#bcard.on{opacity:1;transform:translate(-50%,-50%) scale(1)}#bcard small{display:block;color:#e0455a;font-size:13px;letter-spacing:.05em}#bcard b{display:block;font-size:28px;line-height:1.1}#bcard span{display:block;color:var(--mut);font-size:14px;margin-top:4px}
 body.kron #hud,body.kron #inv,body.kron #dash,body.kron #flash,body.kron #pingb,body.kron #pickfx,body.kron #achl,body.kron #stSay,body.kron #stTitle,body.kron #bcard,body.kron #banner,body.kron #evc,body.kron #boss{display:none!important}
 body.rzon #hud .xp,body.rzon #hud .oil,body.rzon #hud .row>span:not(.ics),body.rzon #evc,body.rzon #boss,body.rzon #inv,body.rzon #dash,body.rzon #flash,body.rzon #pingb,body.rzon #pickfx,body.rzon #achl,body.rzon #toast,body.rzon #stSay,body.rzon #stTitle,body.rzon #bcard,body.rzon #banner{display:none!important}
+#menu .box.mini{position:relative}#testb{position:absolute;right:8px;bottom:6px;background:none;border:0;color:rgba(243,234,215,.25);font-size:11px;padding:6px;cursor:pointer}#testb:hover{color:rgba(243,234,215,.6)}#tests .go{margin-top:8px}
 #stSay{position:fixed;left:50%;bottom:calc(188px + env(safe-area-inset-bottom));transform:translate(-50%,6px);width:min(80vw,460px);text-align:center;color:#f3ead7;font-size:13.5px;line-height:1.35;pointer-events:none;opacity:0;transition:opacity .35s,transform .35s;z-index:6;text-shadow:0 1px 2px #000,0 0 8px rgba(0,0,0,.85)}#stSay.on{opacity:.92;transform:translate(-50%,0)}#stSay b{font-size:12.5px;margin-right:6px}#stSay b:after{content:':'}#stSay.dia{font-style:italic;color:#e4dcff}#stTitle{position:fixed;left:0;right:0;top:34%;text-align:center;pointer-events:none;opacity:0;z-index:6;text-shadow:0 3px 0 #000}#stTitle small{display:block;color:#c8b8ff;font-size:14px;letter-spacing:.08em;text-transform:uppercase}#stTitle b{display:block;color:#ffd27a;font-size:clamp(26px,6.5vw,42px);font-weight:700}#stTitle.on{animation:stT 3.8s ease forwards}@keyframes stT{0%{opacity:0;transform:translateY(10px)}12%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0}}
 #banner{position:fixed;left:0;right:0;top:30%;text-align:center;font-size:clamp(26px,6vw,44px);font-weight:700;color:var(--red);text-shadow:0 3px 0 #000;pointer-events:none;opacity:0;transition:opacity .4s}
 #banner.on{opacity:1}
@@ -280,6 +281,20 @@ body:has(#over.on) #banner,body:has(#over.on) #bcard,body:has(#over.on) #pickfx,
   <button class="go alt petb" id="petb" hidden>Companheiro</button>
   <nav class="mnav"><button id="modesb" hidden>Modos</button><button id="shopb">Loja <span id="mgold"></span></button><button id="moreb">Mais <span id="newsdot"></span></button></nav>
   <p class="tip" id="tip" hidden></p>
+  <button id="testb" aria-label="Testes">testes</button>
+</div></div>
+
+<div class="ov" id="tests"><div class="box">
+  <h2>Testes</h2>
+  <p class="sub" style="font-size:13px;opacity:.7;margin:-4px 0 10px">Partidas de teste: não contam para estatísticas, conquistas nem ouro.</p>
+  <button class="go alt" data-t="sp">Espaço · início</button>
+  <button class="go alt" data-t="spb">Espaço · chefe</button>
+  <button class="go alt" data-t="ship">Nave no mapa</button>
+  <button class="go alt" data-t="rz">Jogo da música</button>
+  <button class="go alt" data-t="kr">Corrida de karts</button>
+  <button class="go alt" data-t="qd">Queda do anjo</button>
+  <button class="go alt" data-t="qd3">Queda do anjo · 4.ª vez</button>
+  <button class="lnk" id="testx">Fechar</button>
 </div></div>
 
 <div class="ov" id="modes"><div class="box">
@@ -2765,7 +2780,7 @@ function endRun(win){cv.style.filter='';if(S&&S.coop&&CO){try{CO.r.presence({dd:
   if(S.daily&&S.daily[0]!=='S'&&!S.streakDone&&S.t>=60){S.streakDone=1;const last=store.get('dailyLast',''),y=new Date(Date.now()-864e5),yk=y.getFullYear()+'-'+String(y.getMonth()+1).padStart(2,'0')+'-'+String(y.getDate()).padStart(2,'0');if(last!==S.daily){const st=last===yk?store.get('streak',0)+1:1;store.set('streak',st);store.set('dailyLast',S.daily);const bonus=Math.min(7,st)*20;store.set('gold',store.get('gold',0)+bonus);toast('Série diária: '+st+(st>1?' dias':' dia'),'+'+bonus+' ouro de bónus')}}
   if(S.daily){const k='daily.'+S.daily,b0=store.get(k,null);if(!b0||S.t>b0.t)store.set(k,{t:S.t,k:S.kills});if(!S.dailyCounted){S.dailyCounted=1;store.set('dailyDone',store.get('dailyDone',0)+1)}}
   if(!S.mi&&(S.ph||0)>store.get('bestPh',0))store.set('bestPh',S.ph);const b=store.get('best',{t:0,k:0,l:0}),rec=!S.mi&&!S.ruinStart&&S.t>b.t;if(!S.mi&&!S.ruinStart){const nb={t:Math.max(b.t,S.t),k:Math.max(b.k,S.kills),l:Math.max(b.l,S.lvl)};store.set('best',nb)}
-  const bonus=win?(S.short?150:500):0;S.svG=survGold();if(S.svG)setTimeout(()=>toast('Sobrevivência','+'+S.svG+' de ouro por teres aguentado '+fmt(S.t)),1200);{const sh=store.get('shop',{});if(sh.bank&&S.t>=120&&!S.coopNoBank){const v=effLv(sh.bank,5),it=Math.min(Math.round(60*v),Math.floor(store.get('gold',0)*0.02*v));if(it>0){S.bankI=it;setTimeout(()=>toast('Mealheiro','+'+it+' de ouro de juros'),600)}}}store.set('gold',store.get('gold',0)+S.gold+bonus+(S.bankI||0)+(S.svG||0));S.banked=true;
+  const bonus=win?(S.short?150:500):0;S.svG=survGold();if(S.svG)setTimeout(()=>toast('Sobrevivência','+'+S.svG+' de ouro por teres aguentado '+fmt(S.t)),1200);{const sh=store.get('shop',{});if(sh.bank&&S.t>=120&&!S.coopNoBank){const v=effLv(sh.bank,5),it=Math.min(Math.round(60*v),Math.floor(store.get('gold',0)*0.02*v));if(it>0){S.bankI=it;setTimeout(()=>toast('Mealheiro','+'+it+' de ouro de juros'),600)}}}if(!S.test)store.set('gold',store.get('gold',0)+S.gold+bonus+(S.bankI||0)+(S.svG||0));S.banked=true;
   if(win){store.set('wins',store.get('wins',0)+1);if(S.curse>store.get('curseBeat',0))store.set('curseBeat',S.curse)}
   $('overT').textContent=S.spDone&&win?'Chegaste ao planeta!':S.spLost&&!win?'A nave foi abatida':win?'Amanheceu!':'A luz apagou-se';overLan(win,S.char&&CHARS.find(c=>c.id===S.char)?.cloak||P.cloak);$('epi').textContent=S.spDone&&win?'Atravessaste o espaço e o planeta está mesmo à tua frente. O que te espera lá em baixo fica para a próxima etapa.':!win?'':win?(store.get('wins',0)<=1?'O sol rompe por entre as árvores e os monstros desfazem-se em fumo. A floresta, por agora, voltou a dormir. Mas a Mãe Noite volta sempre... e a tua lanterna estará à espera dela.':'Mais uma noite vencida. A floresta lembra-se de ti.'):'';
   const HN={orbit:'um satélite de pedra',dive:'uma ave de pedra',mite:'um ácaro kamikaze',beam:'um tiro de sniper',aura:'a brasa de um titã',sky:'uma pedra do céu',ruin:'a chuva de ruína',needle:'as agulhas do enxame',void:'uma fenda do abismo',lava:'a lava',camp:'ficar parado',dark:'o frio do apagão',dance:'falhar notas na dança',hand:'um ponteiro do relógio',zap:'um raio da tempestade',bite:'garras e dentes',storm:'um raio',boom:'um mutante explosivo',comet:'um cometa',frog:'língua de sapo',bomb:'uma explosão',proj:'projéteis',poison:'veneno da bruxa',shock:'ondas do golem'},hn=k=>HN[k]||(ENEMY[k]?ENEMY[k].name:k);
@@ -2810,7 +2825,11 @@ $('restartp').onclick=()=>{const b=$('restartp');if(!b.dataset.sure){b.dataset.s
 $('chpick').onclick=()=>{renderChars();$('menu').classList.remove('on');$('chsel').classList.add('on')};
 $('chok').onclick=()=>{$('chsel').classList.remove('on');showMenu()};
 $("cont").onclick=()=>{S.endless=true;S.dawnT=0;S.queenAt=S.t+900;S.queenDone=false;S.warned=0;S.gold=0;$('over').classList.remove('on');['hud','inv','dash','flash'].forEach(i=>$(i).classList.add('on'));mode='play';last=performance.now();banner('Modo infinito','#b78cff')};
-$('play').onclick=start;$('again').onclick=()=>{if(S&&S.coop&&CO){showMenu();$('menu').classList.remove('on');$('coop').classList.add('on');renderCoop();return}if(S&&S.sto){stPlay(0);return}if(S&&S.short)shortMode=true;if(S&&S.daily)dailyMode=S.daily[0]==='S'?weekDef():dailyDef();if(S&&S.mi)missionMode=S.mi;start();dailyMode=null;missionMode=null;shortMode=false};$('tomenu').onclick=()=>{S=null;showMenu()};
+$('play').onclick=start;
+$('testb').onclick=()=>{$('menu').classList.remove('on');$('tests').classList.add('on')};$('testx').onclick=()=>{$('tests').classList.remove('on');$('menu').classList.add('on')};
+document.querySelectorAll('#tests [data-t]').forEach(b=>b.onclick=()=>testGo(b.dataset.t));
+function testGo(k){$('tests').classList.remove('on');start();if(!S)return;S.test=1;S.sto=null;S.tut=0;['stSay','stTitle'].forEach(i=>{const e=$(i);if(e)e.classList.remove('on')});initAudio&&initAudio();
+  setTimeout(()=>{if(!S||!S.test)return;if(k==='sp')spStart();else if(k==='spb'){spStart();S.sp.t=spDur()/5-4}else if(k==='ship'){S.shipX=P.x+260;S.shipY=P.y-60;shipMission(300)}else if(k==='rz'){S.rzForce=0;S.rzDoneB=-1}else if(k==='kr')krbStart();else if(k==='qd'){S.qdN=0;qdStart()}else if(k==='qd3'){S.qdN=3;qdStart()}},400)}$('again').onclick=()=>{if(S&&S.coop&&CO){showMenu();$('menu').classList.remove('on');$('coop').classList.add('on');renderCoop();return}if(S&&S.sto){stPlay(0);return}if(S&&S.short)shortMode=true;if(S&&S.daily)dailyMode=S.daily[0]==='S'?weekDef():dailyDef();if(S&&S.mi)missionMode=S.mi;start();dailyMode=null;missionMode=null;shortMode=false};$('tomenu').onclick=()=>{S=null;showMenu()};
 $('pbtn').onclick=()=>{if(mode==='play')setPause(true)};$('resume').onclick=()=>setPause(false);
 $('quit').onclick=()=>{const b=$('quit');if(!b.dataset.sure){b.dataset.sure='1';b.textContent='Tens a certeza? Toca outra vez';setTimeout(()=>{delete b.dataset.sure;b.textContent='Desistir'},3000);return}delete b.dataset.sure;b.textContent='Desistir';$('pause').classList.remove('on');gameOver()};
 $('tomenu2').onclick=()=>{if(S&&S.mi){$('quit').click();return}saveRun();$('pause').classList.remove('on');['hud','inv','dash','flash'].forEach(i=>$(i).classList.remove('on'));S=null;showMenu()};
@@ -2877,7 +2896,7 @@ function achGot(){return store.get('ach',[])}
 let toastQ=[],toastOn=false;
 function toast(t,sub){toastQ.push([t,sub]);if(!toastOn)nextToast()}
 function nextToast(){const it=toastQ.shift();if(!it){toastOn=false;return}toastOn=true;const el=$('toast');el.innerHTML='';const b=document.createElement('b');b.textContent=it[0];const sm=document.createElement('small');sm.textContent=it[1];el.append(b,sm);el.classList.add('on');setTimeout(()=>{el.classList.remove('on');setTimeout(nextToast,400)},2600)}
-function checkAch(){if(!S)return;const got=achGot();let ch=false;for(const a of ACH){if(got.includes(a.id))continue;let ok=false;try{ok=a.c(S)}catch(e){}if(ok){got.push(a.id);ch=true;store.set('gold',store.get('gold',0)+a.g);toast('Conquista: '+a.n,a.d+' · +'+a.g+' ouro');snd(880,0.3,'triangle',0.05,440)}}if(ch)store.set('ach',got)}
+function checkAch(){if(!S||S.test)return;const got=achGot();let ch=false;for(const a of ACH){if(got.includes(a.id))continue;let ok=false;try{ok=a.c(S)}catch(e){}if(ok){got.push(a.id);ch=true;store.set('gold',store.get('gold',0)+a.g);toast('Conquista: '+a.n,a.d+' · +'+a.g+' ouro');snd(880,0.3,'triangle',0.05,440)}}if(ch)store.set('ach',got)}
 function renderAch(){const got=achGot(),l=$('achl');l.innerHTML='';for(const a of ACH){const r=document.createElement('div');r.className='ach'+(got.includes(a.id)?'':' no');const ic=document.createElement('span');ic.className='ic';ic.textContent=got.includes(a.id)?'★':'?';const d=document.createElement('div');const b=document.createElement('b');const sec=a.hid&&!got.includes(a.id);b.textContent=sec?'Segredo':a.n;const sm=document.createElement('small');sm.textContent=sec?'Descobre como desbloquear esta conquista.':a.d;d.append(b,sm);const rw=document.createElement('span');rw.className='rw';rw.textContent='● '+a.g;r.append(ic,d,rw);l.appendChild(r)}}
 $('achb').onclick=()=>{renderAch();$('menu').classList.remove('on');$('achs').classList.add('on')};
 $('achx').onclick=()=>{$('achs').classList.remove('on');showMenu()};
@@ -2956,7 +2975,7 @@ $('optx').onclick=()=>{$('opts').classList.remove('on');$(optFrom).classList.add
 
 let last=performance.now();
 /* ---------- arquivo ---------- */
-function saveStats(win){const g=store.get('stats',{runs:0,time:0,kills:0,gold:0,wins:0,by:{},chars:{},evo:[]});
+function saveStats(win){if(S&&S.test)return;const g=store.get('stats',{runs:0,time:0,kills:0,gold:0,wins:0,by:{},chars:{},evo:[]});
   if(!S.counted){S.counted=1;g.runs++;g.chars[S.char||'lumi']=(g.chars[S.char||'lumi']||0)+1}
   g.time+=S.t-(S.sT||0);g.kills+=S.kills-(S.sK||0);g.gold+=S.gold+(win?500:0);if(win)g.wins++;
   for(const k in S.killsBy)g.by[k]=(g.by[k]||0)+S.killsBy[k]-((S.sBy||{})[k]||0);
@@ -2983,7 +3002,7 @@ $('arcx').onclick=()=>{$('arc').classList.remove('on');showMenu()};
 /* ---------- guardar partida ---------- */
 const TRANS=new Set(['fp','pops','al','alm','tur','forms','slash','cat','oilLog','roots','wMul','fires','bombs','ffl','amb','lightR','kpm','syn','hurtBy','en','pr','gems','fx','txt','zap','ep','webs','pud','rings','seeds','hz','shock','boss','queen','w','p','relics','dmgBy','killsBy','sBy']);
 const r2=v=>typeof v==='number'?Math.round(v*100)/100:v;
-function saveRun(){if(!S||S.kr||S.qd||S.spL||S.mi||S.coop||mode==='over'||mode==='menu'||S.winAt)return;try{
+function saveRun(){if(!S||S.test||S.kr||S.qd||S.spL||S.mi||S.coop||mode==='over'||mode==='menu'||S.winAt)return;try{
   const live=S.en.filter(e=>!e.dead&&e.type!=='lamp');const en=live.map(e=>{const o={};for(const k in e){const v=e[k];if(v===null||typeof v!=='object'&&typeof v!=='function')o[k]=r2(v);else if(Array.isArray(v)&&v.length<12&&v.every(x=>typeof x==='string'))o[k]=v.slice()}return o});
   if(S.sp){S.spT_=r2(S.sp.t);S.spL_=S.sp.lives;S.spP_=S.sp.pow;S.spR_=S.sp.rate}else S.spT_=null;
   const prim={};for(const k in S){const v=S[k];if(!TRANS.has(k)&&(v===null||typeof v!=='object'))prim[k]=r2(v)}
@@ -3028,8 +3047,9 @@ $('missx').onclick=()=>{$('miss').classList.remove('on');showMenu()};
 function missCheck(){const m=S.mi;if(!m||S.miDone)return;if(m.fail&&m.fail()){S.miDone=1;S.miOk=false;mode='over';snd(200,0.6,'sawtooth',0.05,-100);endRun(false);return}if(m.surv?S.t>=m.lim:m.goal()){S.miDone=1;S.miOk=true;mode='over';snd(523,0.3,'triangle',0.06);setTimeout(()=>snd(784,0.5,'triangle',0.06),200);endRun(false)}else if(!m.surv&&S.t>=m.lim){S.miDone=1;S.miOk=false;mode='over';snd(200,0.6,'sawtooth',0.05,-100);endRun(false)}}
 
 /* ---------- novidades ---------- */
-const VER=392;
+const VER=393;
 const NEWS=[
+[393,'Botão discreto « testes » no canto do menu: abre logo o espaço (início ou chefe), a nave no mapa, o jogo da música, a corrida de karts ou a Queda do anjo (1.ª ou 4.ª vez). As partidas de teste não contam para estatísticas, conquistas nem ouro, e não ficam gravadas.'],
 [392,'Espaço com gráficos novos: a Terra a ficar para trás, nebulosas por zona, asteroides com crateras, frota ao fundo e o planeta com atmosfera; a tua nave com vidro, asas com a cor da capa e chamas azuis; balas de plasma, inimigos e chefes redesenhados, explosões curtas. Mais difícil: ondas maiores e mais frequentes, inimigos a disparar mais e mais depressa, atiradores que mostram a linha de mira antes de disparar, chefes com mais vida e padrões mais densos.'],
 [391,'Etapa 2: depois de derrotares a Mãe Noite aparece uma nave no mapa — segue a seta e entra nela. Partes para o espaço numa viagem de 15 minutos até ao planeta: nave de nível 1 com balas simples, cápsulas para melhorar (P tiro, R cadência, S escudo, + toque), 3 toques, cinco zonas e um chefe no fim de cada uma. Arrasta o dedo em qualquer sítio (ou WASD/setas) para mexer a nave; só o ponto branco no centro conta para levar tiros. A redução de efeitos do modo depois da noite foi retirada.'],
 [390,'Modo depois da noite mais limpo: sem clarões no ecrã, brilhos a 30%, explosões, sinos e ondas viram só um contorno fino, poças de água benta e fogueiras quase transparentes, chuva de estrelas sem bola de fogo, menos partículas ao matar e sem números de dano.'],
