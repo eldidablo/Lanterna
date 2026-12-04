@@ -3047,8 +3047,9 @@ $('missx').onclick=()=>{$('miss').classList.remove('on');showMenu()};
 function missCheck(){const m=S.mi;if(!m||S.miDone)return;if(m.fail&&m.fail()){S.miDone=1;S.miOk=false;mode='over';snd(200,0.6,'sawtooth',0.05,-100);endRun(false);return}if(m.surv?S.t>=m.lim:m.goal()){S.miDone=1;S.miOk=true;mode='over';snd(523,0.3,'triangle',0.06);setTimeout(()=>snd(784,0.5,'triangle',0.06),200);endRun(false)}else if(!m.surv&&S.t>=m.lim){S.miDone=1;S.miOk=false;mode='over';snd(200,0.6,'sawtooth',0.05,-100);endRun(false)}}
 
 /* ---------- novidades ---------- */
-const VER=397;
+const VER=398;
 const NEWS=[
+[398,'Espaço: saiu o botão Rolar. Fica só o botão da Lanterna.'],
 [397,'Espaço: o Rolar agora é uma pirueta a sério (a nave dá a volta sobre si mesma) e as balas em que tocas a rolar desfazem-se e enchem um pouco a Lanterna. A zona de impacto passou a ter a forma da nave — asas incluídas —, por isso o que te toca acerta mesmo. A nave ficou um pouco mais pequena.'],
 [396,'Espaço: mísseis mais fracos (menos dano, menos mísseis, viram mais devagar). A Lanterna enche mais devagar e, depois de usada, fica 25 s a recarregar. Rolar corrigido: já não larga o dedo que conduz a nave quando tocas no botão com outro dedo, faz sempre o mesmo percurso suave e, parado, rola para o lado mais livre em vez de ir contra os inimigos.'],
 [395,'Espaço reinventado: 4 armas para apanhar e evoluir até nível 5 (Canhão, Leque, Laser, Mísseis), ajudantes que voam contigo, Rolar (esquiva com invencibilidade), raspões que enchem a Lanterna — um ataque especial que limpa as balas e as transforma em gemas —, combos até ×8, novos inimigos (escudos, minas, couraçados com torres) e eventos em cada zona: enxames, chuva de destroços, buraco negro, tempestade elétrica, portões laser e satélites. Os chefes têm canhões a destruir e lasers que varrem o ecrã.'],
@@ -4771,7 +4772,7 @@ const SPEVN={swarm:'Esquadrilha!',debris:'Chuva de destroços!',mines:'Campo de 
 function spStart(res){const W=DW,H=DH;S.sp={t:res?res.t||0:0,x:W/2,y:H*0.8,tx:W/2,ty:H*0.8,vx:0,vy:0,lives:res?res.l||3:3,lv:res?res.p||1:1,wp:res&&res.r!=null&&SPW[res.r]?SPW[res.r]:'blaster',opt:res?res.o||0:0,sh:0,inv:2.5,fire:0,ofire:0,b:[],eb:[],en:[],cap:[],fx:[],gem:[],st:[],wT:2,carT:20,evT:rnd(22,32),ev:null,boss:null,bDone:[],zone:-1,msg:[],kp:{},arr:0,shake:0,od:0,odT:0,dash:0,dashCd:0,ddx:0,ddy:-1,graze:0,chain:0,chainT:0,trail:[],lz:null,holes:[],bolts:[],gates:[],sweeps:[],after:[]};
   for(let i=0;i<110;i++)S.sp.st.push({x:Math.random(),y:Math.random(),z:0.25+Math.random()*0.75});
   const Z=S.sp,D=spDur();for(let i=0;i<5;i++)if(Z.t>=(i+1)*D/5-0.5)Z.bDone[i]=1;
-  document.body.classList.add('kron');joy=null;S.dying=0;cv.style.filter='';P.hp=P.maxHp;spPreload();spMsg(res?'De volta à viagem!':'Rumo ao planeta!','#9fdcff',1);if(!res)setTimeout(()=>{if(S&&S.sp)spMsg(matchMedia('(pointer:coarse)').matches?'Botões em baixo: rolar e Lanterna':'Shift rola · Espaço solta a Lanterna','#cfe8ff')},2200)}
+  document.body.classList.add('kron');joy=null;S.dying=0;cv.style.filter='';P.hp=P.maxHp;spPreload();spMsg(res?'De volta à viagem!':'Rumo ao planeta!','#9fdcff',1);if(!res)setTimeout(()=>{if(S&&S.sp)spMsg(matchMedia('(pointer:coarse)').matches?'Raspa nas balas para encher a Lanterna':'Raspa nas balas · Espaço solta a Lanterna','#cfe8ff')},2200)}
 function spMsg(t,c,big){const Z=S.sp;Z.msg=Z.msg.filter(m=>m.t!==t);Z.msg.push({t,c:c||'#ffd27a',l:2,l0:2,big});if(Z.msg.length>3)Z.msg.shift()}
 function spAddEn(o){const Z=S.sp;o.fl=0;o.t=0;o.cd=o.cd==null?rnd(0.8,2.2):o.cd;o.mhp=o.hp;Z.en.push(o);return o}
 function spAim(o,sp,da,r){const Z=S.sp,a=Math.atan2(Z.y-o.y,Z.x-o.x)+(da||0);Z.eb.push({x:o.x,y:o.y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,r:r||5})}
@@ -4854,7 +4855,7 @@ function spTick(dt){const Z=S.sp;if(S.slow>0){dt/=0.3;S.slow=0}const D=spDur(),W
   if(Z.t>=D&&Z.bDone[4]&&!Z.arr){Z.arr=0.001;Z.eb.length=0;for(const e of Z.en)e.dead=1;Z.holes.length=0;Z.gates.length=0;Z.bolts.length=0;Z.sweeps.length=0;spMsg('O planeta está à vista!','#7dffb0',1)}
   if(Z.arr){Z.arr+=dt;if(Z.arr>4.5){S.sp=null;S.spDone=1;document.body.classList.remove('kron');victory()}}
   // controlos
-  const kd=k=>{const on=keys.has(k),was=Z.kp[k];Z.kp[k]=on;return on&&!was};if(kd('shift'))spDash();if(kd(' ')||kd('e'))spNova();
+  const kd=k=>{const on=keys.has(k),was=Z.kp[k];Z.kp[k]=on;return on&&!was};if(kd(' ')||kd('e'))spNova();
   const kx=(keys.has('arrowright')||keys.has('d')?1:0)-(keys.has('arrowleft')||keys.has('a')?1:0),ky=(keys.has('arrowdown')||keys.has('s')?1:0)-(keys.has('arrowup')||keys.has('w')?1:0);if(kx||ky){const L=Math.hypot(kx,ky);Z.tx+=kx/L*380*dt;Z.ty+=ky/L*380*dt}
   Z.tx=clamp(Z.tx,16,W-16);Z.ty=clamp(Z.ty,90,H-30);
   // buraco negro: puxa a nave
@@ -4910,7 +4911,7 @@ function spTick(dt){const Z=S.sp;if(S.slow>0){dt/=0.3;S.slow=0}const D=spDur(),W
     else if(k==='O'){Z.opt=Math.min(2,Z.opt+1);spMsg('Ajudante '+Z.opt+'/2','#c8a8ff')}
     else if(k==='S'){Z.sh=1;spMsg('Escudo','#7fe07f')}else{Z.lives=Math.min(3,Z.lives+1);spMsg('+1 toque','#ff9ab0')}snd(880,0.12,'triangle',0.05,300)}}Z.cap=Z.cap.filter(c=>!c.got&&c.y<H+20)}
 // arrastar mexe a nave; botões: pausa, rolar, Lanterna
-{let sw=null;cv.addEventListener('pointerdown',e=>{if(!(S&&S.sp))return;const Z=S.sp,r=cv.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top,hitB=b=>b&&Math.hypot(mx-b[0],my-b[1])<b[2]+10;if(hitB(Z.pb)){setPause(true);return}if(hitB(Z.bd)){spDash();return}if(hitB(Z.bn)){spNova();return}sw={lx:e.clientX,ly:e.clientY,id:e.pointerId}},true);
+{let sw=null;cv.addEventListener('pointerdown',e=>{if(!(S&&S.sp))return;const Z=S.sp,r=cv.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top,hitB=b=>b&&Math.hypot(mx-b[0],my-b[1])<b[2]+10;if(hitB(Z.pb)){setPause(true);return}if(hitB(Z.bn)){spNova();return}sw={lx:e.clientX,ly:e.clientY,id:e.pointerId}},true);
  cv.addEventListener('pointermove',e=>{if(!(S&&S.sp)||!sw||e.pointerId!==sw.id)return;const Z=S.sp;Z.tx+=(e.clientX-sw.lx)*1.25;Z.ty+=(e.clientY-sw.ly)*1.25;sw.lx=e.clientX;sw.ly=e.clientY},true);const up=e=>{if(sw&&e.pointerId===sw.id)sw=null};addEventListener('pointerup',up,true);addEventListener('pointercancel',up,true)}
 /* ---------- espaço: gráficos v2 — ruído procedimental, planetas esféricos, naves desenhadas em sprite ---------- */
 const SPC={};
@@ -5129,7 +5130,7 @@ function spHud(Z,W,H,D,F,f,zc,T){const top=14;{const bw=Math.min(W-130,300),bx=W
   if(Z.boss){const o=Z.boss,bw=Math.min(W-60,320),bx=W/2-bw/2,by=top+40;ctx.fillStyle='rgba(0,0,0,.4)';krRR(ctx,bx-2,by-2,bw+4,9,4);ctx.fill();const g=ctx.createLinearGradient(bx,0,bx+bw,0);g.addColorStop(0,'#ff4a6a');g.addColorStop(1,'#ffb347');ctx.fillStyle=g;krRR(ctx,bx,by,bw*clamp(o.hp/o.mhp,0,1),5,2.5);ctx.fill();ctx.textAlign='center';ctx.font='700 12px '+F;ctx.fillStyle='#ffb0b8';ctx.fillText(SPB[o.i]+(Z.en.some(p=>p.par===o&&!p.dead)?' · protegido':''),W/2,by+20)}
   {const r=17,bx=W-r-12,by=top+r-4;Z.pb=[bx,by,r];ctx.fillStyle='rgba(255,255,255,.12)';ctx.beginPath();ctx.arc(bx,by,r,0,TAU);ctx.fill();ctx.fillStyle='rgba(255,255,255,.85)';ctx.fillRect(bx-5,by-6,3.5,12);ctx.fillRect(bx+1.5,by-6,3.5,12)}
   // botões: rolar (esquerda) e Lanterna (direita, enche com abates e raspões)
-  {const r=30,y=H-r-22;{const x=r+18;Z.bd=[x,y,r];const rd=1-Z.dashCd/1.3;ctx.fillStyle='rgba(10,14,30,.45)';ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.fill();ctx.strokeStyle=rd>=1?'rgba(159,220,255,.9)':'rgba(159,220,255,.3)';ctx.lineWidth=2;ctx.stroke();if(rd<1){ctx.strokeStyle='#9fdcff';ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y,r-4,-Math.PI/2,-Math.PI/2+TAU*rd);ctx.stroke()}ctx.textAlign='center';ctx.fillStyle=rd>=1?'#dff4ff':'rgba(223,244,255,.5)';ctx.font='700 18px '+F;ctx.fillText('⟲',x,y+3);ctx.font='10px '+F;ctx.fillText('Rolar',x,y+17)}
+  {const r=30,y=H-r-22;Z.bd=null;
     {const x=W-r-18;Z.bn=[x,y,r];const cd=Z.ncd>0,k=cd?1-Z.ncd/25:Z.od/100,full=!cd&&k>=1;if(full)spGlowAt(x,y,r*2.6+Math.sin(T*6)*6,'rgba(255,210,122,1)');ctx.fillStyle='rgba(10,14,30,.45)';ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.fill();ctx.strokeStyle='rgba(255,210,122,.3)';ctx.lineWidth=2;ctx.stroke();ctx.strokeStyle=cd?'rgba(160,170,200,.6)':'#ffd27a';ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y,r-4,-Math.PI/2,-Math.PI/2+TAU*k);ctx.stroke();ctx.textAlign='center';ctx.fillStyle=full?'#fff6d8':'rgba(255,246,216,.5)';ctx.font='700 16px '+F;ctx.fillText(full?'✦':cd?Math.ceil(Z.ncd)+'s':Math.floor(k*100)+'%',x,y+4);ctx.font='10px '+F;ctx.fillText('Lanterna',x,y+18)}}
   {let my=H*0.3;ctx.textAlign='center';for(const m of Z.msg){const al=Math.min(1,m.l*2);ctx.globalAlpha=al;ctx.font='700 '+(m.big?21:15)+'px '+F;ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillText(m.t,W/2+1,my+1.5);ctx.fillStyle=m.c;ctx.fillText(m.t,W/2,my);my+=m.big?29:22}ctx.globalAlpha=1}
   if(Z.t<1.2&&!Z.arr){ctx.fillStyle='rgba(255,255,255,'+(1-Z.t/1.2)*0.8+')';ctx.fillRect(0,0,W,H)}}
